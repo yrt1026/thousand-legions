@@ -1,7 +1,7 @@
 name: Balance or feature proposal
 description: Suggest a gameplay or balance change with evidence
 title: "[Proposal]: "
-labels: [proposal]
+labels: [enhancement]
 body:
   - type: dropdown
     id: kind
