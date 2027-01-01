@@ -23,7 +23,12 @@ Vite 会在终端显示本机地址。打开后可从主菜单开始新局。浏
 npm test       # 当前回归测试
 npm run build  # TypeScript 检查与生产构建
 npm run preview # 本地预览 dist/
+npm run build:standalone # 生成可双击运行的单文件离线版
 ```
+
+`npm run build:standalone` 会生成 `dist/Thousand-Legions.html`。它把游戏脚本、样式、图片和音频全部嵌入一个 HTML 文件，断网时也可以直接用浏览器打开。该文件会随 GitHub Release 作为普通玩家下载版提供；开发者仍应使用源码和 Vite 开发服务器。
+
+维护者可以额外安装 `playwright-core` 并运行 `node scripts/check-standalone.mjs`，验证离线启动、开局、倍速控制和无外部请求。它不是普通安装和测试流程的依赖。
 
 可用 Node.js 22 LTS。安装时使用 `npm ci --ignore-scripts`；项目运行、测试与构建无需外部服务或 API 密钥。
 
