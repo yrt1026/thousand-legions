@@ -10,6 +10,7 @@ import { resolveAssetUrl } from '../src/ui/assets/AssetRegistry';
 
 it('发行资源清单中的每个逻辑键都指向仓库内的非空文件', () => {
   const manifest = JSON.parse(readFileSync('public/assets/manifest.json','utf8')) as {files:Record<string,string>};
+  expect(JSON.parse(readFileSync('src/ui/assets/manifest.json','utf8'))).toEqual(manifest);
   expect(Object.keys(manifest.files).length).toBeGreaterThan(0);
   for (const [key,url] of Object.entries(manifest.files)) {
     expect(url, key).toMatch(/^\/assets\/[\w./-]+$/);

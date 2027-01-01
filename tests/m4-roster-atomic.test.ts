@@ -26,12 +26,12 @@ const hook = `
 function save(mode:'busy'|'handoff'|'fail') {
   const dir = mkdtempSync(join(tmpdir(),'m4-roster-atomic-'));
   try {
-    for (const path of ['scripts/roster.mjs','src/m1/roster.ts','src/m1/growth.params.ts']) cpSync(path,join(dir,path));
+    for (const path of ['scripts/roster.mjs','src/m1/roster.ts','src/m1/growth.params.ts','src/ui/assets/manifest.json']) cpSync(path,join(dir,path));
     const file = join(dir,'src/m1/roster.json'), tmp = file+'.tmp';
     writeFileSync(file,initial);
     if (mode==='busy') writeFileSync(tmp,'已有写者',{flag:'wx'});
     mkdirSync(join(dir,'public/assets/generals'),{recursive:true});
-    writeFileSync(join(dir,'public/assets/manifest.json'),JSON.stringify({files:{qa:'/assets/generals/qa.svg'}}));
+    writeFileSync(join(dir,'src/ui/assets/manifest.json'),JSON.stringify({files:{qa:'/assets/generals/qa.svg'}}));
     writeFileSync(join(dir,'public/assets/generals/qa.svg'),'<svg xmlns="http://www.w3.org/2000/svg"/>');
     writeFileSync(join(dir,'hook.mjs'),hook);
     const res = spawnSync(process.execPath,['--experimental-strip-types','--import','./hook.mjs','scripts/roster.mjs','add','-','--save'],

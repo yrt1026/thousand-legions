@@ -10,7 +10,7 @@ it('§16 真实命令在隔离名册内新增升档、重开、复制、改回�
   const file = 'src/m1/roster.json';
   const before = readFileSync(file,'utf8');
   try {
-    for (const src of [file,'src/m1/roster.ts','src/m1/growth.params.ts','scripts/roster.mjs','package.json',
+    for (const src of [file,'src/m1/roster.ts','src/m1/growth.params.ts','src/ui/assets/manifest.json','scripts/roster.mjs','package.json',
       'public/assets/manifest.json','public/assets/generals']) cpSync(src,join(dir,src),{recursive:true});
     const contents = () => readFileSync(join(dir,file),'utf8');
     const run = (args: string, input?: unknown, ok = true) => {

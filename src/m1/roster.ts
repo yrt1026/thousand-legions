@@ -1,7 +1,7 @@
 import type { FourStats, GeneralClass, TroopTypeId } from '../types/config';
 import type { Param, Values } from './params';
 import { growthDefaults, skillPrefix, valuePrefix } from './growth.params.ts';
-import manifest from '../../public/assets/manifest.json' with { type: 'json' };
+import manifest from '../ui/assets/manifest.json' with { type: 'json' };
 import data from './roster.json' with { type: 'json' };
 
 export type Grade = '蓝' | '紫' | '橙' | '红';

@@ -57,8 +57,8 @@ it('开发 CLI 实际复制、保存、重开、编辑；旧字段及无效来�
   // 只在测试专属临时副本验证写入，不触碰开发名册。
   const dir = mkdtempSync(join(tmpdir(),'m5-roster-cli-'));
   try {
-    for (const path of ['src/m1','scripts']) mkdirSync(join(dir,path),{recursive:true});
-    for (const path of ['scripts/roster.mjs','src/m1/roster.ts','src/m1/roster.json','src/m1/growth.params.ts']) copyFileSync(path,join(dir,path));
+    for (const path of ['src/m1','src/ui/assets','scripts']) mkdirSync(join(dir,path),{recursive:true});
+    for (const path of ['scripts/roster.mjs','src/m1/roster.ts','src/m1/roster.json','src/m1/growth.params.ts','src/ui/assets/manifest.json']) copyFileSync(path,join(dir,path));
     symlinkSync(join(process.cwd(),'public'),join(dir,'public'),'dir');
     const cli = (args:string[], input?:object) => spawnSync(process.execPath,['--experimental-strip-types','scripts/roster.mjs',...args],
       {cwd:dir,encoding:'utf8',input:JSON.stringify(input)});

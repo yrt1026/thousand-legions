@@ -1,6 +1,6 @@
 import { readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import manifest from '../public/assets/manifest.json' with { type: 'json' };
+import manifest from '../src/ui/assets/manifest.json' with { type: 'json' };
 import { coreChoices, coreName, describeSkill, five, heroParams, readRoster, recommend, templates } from '../src/m1/roster.ts';
 import { params } from '../src/m1/growth.params.ts';
 
