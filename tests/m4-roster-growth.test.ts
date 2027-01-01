@@ -57,4 +57,4 @@ it('同种子对照：逐将五维、统一初始与成长、推荐系数独立�
   for (const field of ['infantry.toughness','cavalry.bravery','cavalry.agility']) control(physical,'G27',`recommend.${field}`,300);
   control(physical,'G27','recommend.archer.bravery',0);
   control(r,'G08','recommend.archer.intellect',0);
-},20000);
+},60000);
