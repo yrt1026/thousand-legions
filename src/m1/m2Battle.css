@@ -1,0 +1,145 @@
+/* 会战：轮次和两军兵力固定在画布外，事件和检视有各自的滚动区。 */
+.m1-panel .mp-watch.m2-watch { grid-template-columns:minmax(0,1fr) clamp(324px,26vw,390px); font-variant-numeric:tabular-nums }
+.m1-panel-battle .mp-controls .mp-speed { flex-wrap:nowrap; gap:3px }
+.m1-panel-battle .mp-speed > img { margin-inline:3px }
+.m1-panel-battle .mp-speed button[aria-pressed=true] { outline:1px solid #e6bf77; outline-offset:1px; z-index:1 }
+.m1-panel .m2-watch .mp-front { display:flex; align-items:center; gap:clamp(14px,2vw,38px); padding:6px 16px; background:#0e1c22; line-height:1.35 }
+.mv-round { display:grid; white-space:nowrap; gap:3px }
+.mv-round b { font:700 18px var(--font-serif) }
+.m1-panel .mv-round small,.m1-panel .mv-strength small { margin:0; font:400 12px var(--font-sans) }
+.mv-strength { flex:1; display:grid; grid-template-columns:auto 1fr 1fr auto; align-items:center; gap:2px 9px }
+.mv-strength img { grid-row:1/3 }
+.mv-strength img:last-of-type { grid-column:4; transform:scaleX(-1) }
+.mv-strength strong { font:700 clamp(16px,1.3vw,21px) var(--font-serif) }
+.mv-strength .mp-bad { text-align:right }
+.mv-scale { grid-column:2/4; display:flex; gap:3px; background:#0b1417; height:6px; transform:skewX(-22deg) }
+.mv-scale i:first-child { background:#68baa7 }
+.mv-scale i:last-child { background:#cf6350 }
+.mv-line { display:block; height:5px; background:#09161b; box-shadow:0 1px #91846655 }
+.mv-line i { display:block; height:100%; background:currentColor }
+
+/* 棋盘及行动带。摘要、名单与行动顺序不跟随动画改变画布高度。 */
+.mv-stage { display:flex; flex-direction:column; min-width:0; min-height:0; background:#101f25 }
+.mv-stage .m2-field { flex:1; min-height:120px; min-width:0; isolation:isolate; overflow:hidden; position:relative; background:#14262c }
+.m2-field canvas { position:absolute; inset:0; display:block; width:100%; height:100%; touch-action:none; cursor:grab }
+.m2-field canvas:active { cursor:grabbing }
+.m2-substitute { position:absolute; bottom:3px; right:6px; color:#d3c6ad; background:#0c171ed1; font-size:12px; padding:1px 7px; pointer-events:none }
+.mv-turns,.mv-camera,.mv-pages { display:flex; align-items:center; gap:4px; flex:none; padding:4px 10px }
+.mv-turns { height:58px; overflow:auto; scrollbar-width:thin; background:#192c33; border-bottom:1px solid var(--line) }
+.mv-turns>b { flex:none; padding-right:8px; font-family:var(--font-serif) }
+.m1-panel .mv-turns button { justify-content:flex-start; text-align:left; flex:0 0 calc((100% - 78px)/6); min-width:108px; padding:4px 5px; gap:6px; background:transparent; border:1px solid transparent; border-left-color:var(--line); white-space:nowrap; line-height:1.24 }
+.mv-turns button>span:last-child { min-width:0; flex:1; overflow:hidden }
+.mv-turns strong,.mv-turns small { display:block; text-overflow:ellipsis; overflow:hidden; font-size:14px }
+.mv-turns strong.mp-good { white-space:normal; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.m1-panel .mv-turns small { font-size:12px; margin:1px 0 0 }
+.mv-turns :is(button>img,.sh-mini) { width:32px; height:32px; border-radius:50%; background:#122124; border:1px solid #b49860; flex:none }
+.m1-panel .mv-turns button[aria-current=true],.m1-panel .mv-camera button[aria-pressed=true],.m1-panel .mv-records button[aria-pressed=true] { color:#ffe4ac; border-color:#c49c64; background:#60472980; box-shadow:inset 0 -2px #e4bf79 }
+.mv-camera { position:relative; z-index:1; flex-wrap:wrap; gap:5px; background:#101d24 }
+.m1-panel .mv-camera button,.mv-camera summary,.m1-panel .mv-pages button { min-height:28px; width:auto; padding:3px 8px; font-size:13px; cursor:pointer; display:inline-flex; align-items:center }
+.mv-camera summary::after { content:'▾'; margin-left:5px }
+.mv-camera details>div { position:absolute; top:100%; max-height:220px; min-width:180px; overflow:auto; padding:8px; background:#101d24; border:1px solid var(--gold); box-shadow:0 8px 24px #07111aaa }
+.mv-camera label { display:flex; align-items:center; gap:5px; padding:4px 8px; cursor:pointer }
+.mv-camera input[type=checkbox] { width:17px; height:17px }
+.m1-panel .mv-camera small { margin:0 0 0 auto; color:#f0d7a6; white-space:nowrap; overflow:auto; max-width:32% }
+.m1-panel .mv-stage .mv-recap { flex:none; height:52px; padding:4px 12px; text-align:left; justify-content:flex-start; font-size:14px; white-space:normal; background:#192c33; border-radius:0; border:none; border-top:1px solid var(--line); opacity:1 }
+.mv-recap b { white-space:nowrap; margin-right:6px }
+.mv-recap span { line-height:1.45; max-height:100%; overflow:auto }
+.mv-elite { position:absolute; top:5px; left:50%; transform:translateX(-50%); padding:4px 8px; background:#421f20ed; color:#ffe3a3; font-size:13px; pointer-events:none; width:max-content; max-width:96% }
+
+/* 名册、选中队伍和折叠战况。 */
+.m1-panel .m2-watch .mp-sidebar { padding:0 12px; gap:0; background:#0f1d23; overflow:hidden }
+.m1-panel .m2-watch .mp-roster { max-height:42%; min-height:100px; scrollbar-width:thin; padding-bottom:6px }
+.m2-watch .mp-roster .mp-apart { position:sticky; top:0; z-index:2; background:#0f1d23; padding:9px 0 }
+.m2-watch .mp-roster .mp-apart b { font:700 17px var(--font-serif); letter-spacing:.06em }
+.m1-panel .m2-watch .mp-roster input { flex:1; min-width:105px; padding:4px 7px; font-size:13px }
+.m1-panel .m2-watch .mp-roster>button { grid-template-columns:minmax(22px,auto) 31px 1fr auto auto; font-size:14px; padding:4px 6px; min-height:40px; background:#192c33; border-radius:0; gap:6px }
+.m1-panel .m2-watch .mp-roster button[aria-pressed=true],.m1-panel .m2-log button[aria-pressed=true] { border-color:var(--gold); background:#433523; box-shadow:inset 3px 0 #e4bf79 }
+.m2-watch .mp-roster :is(button>img,.sh-mini) { width:31px; height:31px; object-fit:cover; background:#101d24; border-radius:50%; border:1px solid #b49860 }
+.m2-watch .mp-roster strong { overflow-wrap:anywhere }
+.m2-watch .mp-roster button>span:nth-last-child(2) { color:var(--mist); font-size:13px }
+.m2-watch .mp-roster button>span:last-child { min-width:3ch; font-weight:700 }
+.mv-card { flex:1; min-height:0; overflow:auto; border-top:1px solid var(--line); padding-bottom:8px; scrollbar-width:thin }
+.m2-watch .mp-inspect .m1-panel-face { width:72px; height:72px; object-fit:cover; background:#192c33; border:1px solid #b49860 }
+.m1-panel .m2-watch .mp-inspect { grid-template-columns:auto minmax(0,1fr); gap:8px 11px; padding-block:12px; line-height:1.55; border:none; font-size:14px }
+.mv-card-title strong { font:700 17px var(--font-serif) }
+.mv-card-title .mv-line { margin-top:5px }
+.mv-card-stats { grid-column:1/-1; color:#d7cebb }
+.mv-status { color:#ffb093; margin-right:7px; font-size:13px }
+.m2-watch .mp-battle-account { padding-top:7px; border-top:1px solid #b4935c45 }
+.mv-card>button { width:100%; color:#ffbaaa; padding:4px 9px }
+.mv-journal { margin-top:auto; flex:none; border-top:1px solid var(--line) }
+.mv-journal>summary,.mv-sources>summary { color:var(--gold); font:700 16px/1.5 var(--font-serif); padding:9px 4px }
+.mv-journal>summary small { font-family:var(--font-sans) }
+.m1-panel .mv-journal .m2-log { min-height:70px; max-height:clamp(128px,23dvh,280px); overflow:auto; scrollbar-width:thin }
+.m1-panel .m2-watch .mp-sidebar[data-finale=true] .mv-journal { margin-top:0; max-height:100%; overflow:auto }
+.m1-panel .mp-sidebar[data-finale=true] .m2-log { max-height:none }
+.m1-panel .m2-log>button { display:grid; grid-template-columns:42px minmax(0,1fr); gap:6px; text-align:left; font-size:14px; line-height:1.55; padding:7px 3px; width:100%; background:none; border:1px solid transparent; border-bottom:1px solid #9470416b; color:#eee6d4; border-radius:0 }
+.m2-log button span:first-child { text-align:center; font-size:13px }
+.m1-panel .m2-log button small { display:block; margin:0; font-size:12px; color:inherit }
+.mv-pages { position:sticky; top:0; z-index:1; justify-content:center; background:#101d24 }
+.mp-roster .mv-pages { position:static }
+.m1-panel .mv-pages button { border:1px solid var(--line) }
+
+/* 战报：徽记与历史切换固定；战损、诸将与掉落在同一卷内。 */
+.m1-panel .mv-report { display:flex; flex-direction:column; min-height:0; padding:0; overflow:hidden; font-variant-numeric:tabular-nums }
+.mv-outcome { display:flex; flex:none; align-items:center; gap:16px; padding:7px 24px; background:linear-gradient(90deg,#101d24f7,#101d24a8,#101d24ea),url(./art/bg/bg_title_scroll.webp) center 52%/cover; border-bottom:1px solid var(--line) }
+.m1-panel .mv-outcome h3 { font:700 26px/1.4 var(--brush) }
+.mv-outcome[data-result=loss] h3,.mv-outcome[data-result=timeout] h3 { color:#ffac98 }
+.mv-outcome select { margin-left:auto; max-width:45%; min-width:0 }
+.mv-report-content { padding:0 24px 16px; min-height:0; overflow:auto }
+.mv-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5%; padding:16px 0; border-bottom:1px solid var(--line) }
+.mv-attrition { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 10px; align-items:center; font-size:16px }
+.mv-attrition img { grid-row:span 2 }
+.mv-attrition strong { font-size:19px }
+.mv-attrition .mv-line { grid-column:2/-1; height:7px }
+.m1-panel .mv-compare small { display:block; margin:5px 0 0 52px }
+.mv-records { padding-top:12px }
+.mv-records button { padding:4px 10px }
+.m1-panel .mv-report .mp-ledger { max-height:34dvh; overflow:auto }
+.m1-panel .mv-report .mp-ledger .mp-table { margin-bottom:0 }
+.mv-report .mp-ledger[data-expanded=false] tr>:nth-child(n+11) { display:none }
+.m1-panel-reports .mv-report .mp-ledger :is(th,td) { padding:7px 10px; white-space:nowrap; font-size:14px }
+.m1-panel-reports .mv-report .mp-ledger .sh-mini { width:35px; height:35px; margin-right:8px }
+.mv-report .mp-ledger th:first-child { position:sticky; left:0; z-index:1; background:#16272e }
+.mv-report .mp-ledger thead { position:sticky; top:0; z-index:2 }
+.mv-report .mp-ledger thead th { background:#192c33 }
+.mv-report .mv-kills .mv-line { display:inline-block; width:clamp(42px,6vw,86px); vertical-align:middle; margin-right:8px }
+.mv-report .mv-sources { margin:0 0 8px; border-bottom:1px solid var(--line) }
+.mv-report .mv-sources .mp-effects { padding:0 10px 12px }
+.m1-panel .mv-report .mp-accounts :is(dt,dd) { padding:9px 10px; border-bottom:1px solid #88724e50 }
+.mv-report .mp-accounts small { color:var(--mist) }
+.mv-report .mp-accounts [data-strategy-granted] { color:var(--gold) }
+.mv-stone { display:inline-flex; align-items:center; gap:5px; vertical-align:middle; margin-right:12px }
+.mv-filters { margin-bottom:8px }
+.mv-filters select { padding:4px 26px 4px 7px }
+.mv-report .arm-spoils>div:first-child { max-height:39dvh; overflow:auto }
+.m1-panel .mv-report .mv-next { flex:none; justify-content:center; padding:9px; background:#101d24; border-top:1px solid var(--line) }
+@media (max-height:800px) {
+  .m1-panel .m2-watch .mp-roster>button { min-height:35px; padding-block:2px }
+  .m1-panel .m2-watch .mp-inspect { padding-block:8px; gap:5px 9px }
+  .m1-panel .m2-watch .mp-warning { padding:7px 12px }
+  .m1-panel .mv-outcome>img { width:60px; height:60px }
+  .mv-compare { padding-block:10px }
+}
+@media (max-width:950px) {
+  .m1-panel .mp-watch.m2-watch { grid-template-columns:minmax(0,1fr); grid-template-rows:auto max-content 600px; overflow:auto }
+  .m1-panel .m2-watch .mp-sidebar { grid-column:1; grid-row:3; border:0 }
+  .m1-panel .m2-watch .mp-arena > .mv-stage { flex:none; min-height:490px }
+  .mv-camera details>div { left:6px }
+  .m1-panel .mv-camera small { max-width:100% }
+  .mv-report-content { padding-inline:12px }
+}
+@media (max-width:680px) {
+  .m1-panel .m2-watch .mp-front { flex-wrap:wrap; gap:6px 10px; padding:6px 8px }
+  .mv-strength { order:1; flex-basis:100% }
+  .mv-strength img { width:29px; height:29px }
+  .mv-strength small { display:block }
+  .m1-panel .mv-outcome { flex-wrap:wrap; padding:5px 10px; gap:4px 8px }
+  .m1-panel .mv-outcome>img { width:46px; height:46px }
+  .m1-panel .mv-outcome h3 { font-size:20px }
+  .mv-outcome select { max-width:100%; margin-left:0 }
+  .mv-compare { grid-template-columns:1fr; gap:10px }
+  .m1-panel .mv-report .mv-next { gap:5px }
+  .m1-panel .mv-next button { padding:4px 6px }
+  .mv-next button img { display:none }
+}

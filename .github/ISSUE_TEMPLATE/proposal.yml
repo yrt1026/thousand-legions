@@ -1,0 +1,37 @@
+name: Balance or feature proposal
+description: Suggest a gameplay or balance change with evidence
+title: "[Proposal]: "
+labels: [proposal]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Proposal type
+      options:
+        - Balance
+        - Gameplay feature
+        - Quality of life
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Player-facing problem
+      description: What is difficult, confusing, unfair, or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed change
+      description: Include current and proposed behavior where possible.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and side effects
+      description: Reproduction steps, seed, reports, tests, and trade-offs considered.
+    validations:
+      required: true

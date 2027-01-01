@@ -1,0 +1,5 @@
+.m5-vault .m53-receipt { position: sticky; top: 0; z-index: 1; padding: 12px; background: #142a23; border: 1px solid var(--jade-bright); border-radius: 6px; }
+.m5-vault .m5-items article > div { min-width: 0; overflow-wrap: anywhere; }
+.m5-vault [role=alert] { color: #ffb2a1; }
+.m5-vault .gf-btn-sm[aria-pressed=true] { border-color: var(--gold-bright); color: var(--gold-bright); }
+.m5-vault .m53-receipt .gf-btn { white-space: normal; }

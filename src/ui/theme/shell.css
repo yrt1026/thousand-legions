@@ -1,0 +1,88 @@
+/* 界面栈是唯一定位容器。沙盘与普通面板占满相同区域，不压住返回栏。 */
+.wc53-screen, .wc53-frame, .wc53-watch {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.wc53-frame { position: relative; }
+.wc53-screen[hidden], .wc53-frame[hidden] { display: none; }
+.wc53-watch { position: fixed; inset: 0; z-index: 120; background: #0a0907; }
+.wc53-return {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(90deg, #291f11, var(--ink-900));
+  border-bottom: 1px solid var(--gold-faint);
+  padding: 5px 12px;
+  color: var(--text-secondary);
+}
+.wc53-return .gf-btn { max-width: 80%; white-space: normal; text-align: left; }
+.wc53-return > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc53-rail { position: relative; display: flex; flex: none; }
+.wc53-rail .gf-sidebar {
+  overflow-y: auto;
+  padding-block: 6px;
+  gap: 3px;
+}
+.wc53-rail .gf-nav-btn {
+  flex-shrink: 0;
+  padding-block: clamp(3px, calc(5vh - 29px), 10px);
+  font-size: 12px;
+  gap: 3px;
+}
+.wc53-rail .gf-nav-btn span { display: flex; align-items: center; }
+.wc53-rail .gf-nav-badge { justify-content: center; right: 1px; top: 1px; }
+.wc53-rail .gf-nav-btn[data-shop] { color: var(--gold-bright); margin-top: auto; border-color: var(--gold-dim); }
+.wc53-dynasty {
+  position: absolute;
+  z-index: 28;
+  bottom: 12px;
+  left: calc(100% + 6px);
+  padding: 6px;
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius-md);
+  background: var(--ink-800);
+  box-shadow: var(--shadow-panel);
+  min-width: 152px;
+}
+.wc53-dynasty .gf-nav-btn { flex-direction: row; gap: 10px; padding: 12px; }
+.wc53-dynasty .gf-nav-badge { position: static; margin-left: auto; }
+.wc53-screen .gf-topbar .gf-topbar-center { overflow: visible; min-width: 0; max-width: 100%; }
+.wc53-menu { position: relative; }
+.wc53-screen .gf-topbar .gf-popover { max-height: 50vh; overflow-y: auto; }
+.wc53-screen .wc53-resources, .wc53-screen .wc53-battles { display: grid; gap: 8px; }
+.wc53-screen .wc53-resources { width: min(300px, 94vw); }
+.wc53-resources > div { display: flex; justify-content: space-between; gap: 8px; }
+.wc53-menu strong { color: var(--gold-bright); }
+.wc53-battles { left: 0; right: auto; }
+.gf-app-shell > .gf-toast { pointer-events: none; bottom: 38px; }
+@media (max-width: 1060px) {
+  .wc53-screen .gf-topbar .gf-popover {
+    position: fixed;
+    top: 28vh;
+    left: 50% !important;
+    right: auto;
+    transform: translateX(-50%);
+    box-shadow: 0 10px 30px #000b;
+  }
+  .wc53-screen .gf-topbar .gf-brand { display: none; }
+  .wc53-screen .gf-topbar .gf-res-rate { display: none; }
+  .wc53-screen .gf-topbar .gf-res-pill { min-width: 68px; }
+  .wc53-screen .gf-topbar { justify-content: center; }
+}
+@media (max-height: 680px) {
+  .wc53-rail .gf-sidebar { width: 86px; padding-inline: 2px; }
+  .wc53-rail .gf-sidebar .gf-nav-btn { flex-direction: row; gap: 6px; min-height: 35px; padding-inline: 6px; }
+  .wc53-rail .gf-sidebar .gf-nav-btn > svg { width: 16px; }
+}
+@media (max-width: 650px) {
+  .wc53-screen .gf-topbar .gf-topbar-center { flex-basis: 100%; }
+  .wc53-screen .gf-topbar :is(.gf-topbar-left, .gf-topbar-right, .gf-topbar-center) { gap: 4px; justify-content: center; }
+  .wc53-rail .gf-sidebar { width: 58px; padding-inline: 2px; }
+  .wc53-rail .gf-sidebar .gf-nav-btn { flex-direction: column; gap: 1px; }
+  .wc53-rail .gf-nav-btn { font-size: 11px; }
+  .wc53-rail .gf-sidebar .gf-nav-btn span > svg { display: none; }
+}

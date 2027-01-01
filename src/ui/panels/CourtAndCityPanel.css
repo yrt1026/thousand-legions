@@ -1,0 +1,27 @@
+.dynasty-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dynasty-hq > *, .dynasty-court > * { flex-shrink: 0; }
+.dynasty-hq .gf-card-header, .dynasty-hq .gf-card-header ~ div > div > div:first-child,
+.dynasty-hq .gf-card-header ~ div > div > div:first-child > div:first-child { flex-wrap: wrap; }
+.dynasty-hq .gf-card-title { white-space: normal; }
+.dynasty-hq-body { width: min(100%, 1100px); align-self: center; }
+.dynasty-court { font-size: 13px; line-height: 1.65; }
+.dynasty-court .gf-btn, .dynasty-hq .gf-btn { white-space: normal; }
+.dynasty-court [aria-pressed=true], .dynasty-hq [aria-pressed=true] { border-color: var(--gold-bright); color: var(--gold-bright); background: #48351c; }
+.dynasty-court .gf-card { padding: 14px; }
+.dynasty-court strong { color: var(--gold-bright); }
+.dynasty-court small { font-size: 12px; color: var(--text-secondary); }
+.dynasty-court [role=alert] { color: #ffb2a1; }
+.dynasty-court p { margin: 0; }
+.dynasty-court .dc-layout { display: grid; grid-template-columns: minmax(210px, 26%) minmax(0, 1fr); gap: 12px; min-height: 0; flex: 1; }
+.dynasty-court .dc-list, .dynasty-court .dc-detail { overflow: auto; display: grid; gap: 8px; align-content: start; }
+.dynasty-court .dc-list button { display: flex; justify-content: space-between; text-align: left; padding: 10px; }
+.dynasty-court .dc-summary { border-bottom: 1px solid #aa946042; padding-bottom: 10px; display: grid; gap: 8px; }
+.dynasty-court .dc-candidate { border-bottom: 1px solid #aa94602d; padding-block: 6px; }
+.dynasty-court .dc-candidate > :last-child { margin-left: auto; }
+.dynasty-court .dc-portrait { width: 26px; height: 34px; object-position: top; }
+.dynasty-court .dc-ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px,100%),1fr)); gap: 8px; }
+.dynasty-court .dc-ranks [aria-current=true] { border-color: var(--gold-bright); background: #44301f; }
+@media (max-width: 720px), (max-height: 540px) {
+  .dynasty-court .dc-layout { display: flex; flex-direction: column; flex: none; }
+  .dynasty-court .dc-list { max-height: 150px; grid-template-columns: repeat(auto-fit,minmax(min(100%,175px),1fr)); }
+}

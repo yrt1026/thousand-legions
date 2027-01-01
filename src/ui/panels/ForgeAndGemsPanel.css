@@ -1,0 +1,78 @@
+.fg-workshop {
+  container-type: inline-size;
+  font-size: 12px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  gap: 10px;
+}
+.fg-workshop fieldset { padding: 0; margin: 0; min-width: 0; }
+.fg-workshop fieldset:not(.gf-card) { border: 0; }
+.fg-workshop > fieldset { flex: none; }
+.fg-workshop .fg-grid {
+  display: grid;
+  flex: 1;
+  min-height: 300px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 10px;
+}
+.fg-workshop .fg-column { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.fg-workshop .fg-column > .fg-column { flex: 1; }
+.fg-workshop .fg-content { overflow: auto; padding: 11px; }
+.fg-workshop .fg-stack, .fg-workshop.fg-stack { display: flex; flex-direction: column; gap: 8px; }
+.fg-workshop .fg-stack > * { flex-shrink: 0; }
+.fg-workshop .fg-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.fg-workshop .fg-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; }
+.fg-workshop .fg-grow { flex: 1; min-width: 0; }
+.fg-workshop .fg-bar { padding: 10px 13px; }
+.fg-workshop .fg-end { justify-content: flex-end; }
+.fg-workshop .fg-hint { color: var(--text-secondary); font-size: 11.5px; }
+.fg-workshop .fg-good { color: var(--jade-bright); }
+.fg-workshop .fg-warning { color: #f4a27b; }
+.fg-workshop .fg-face { width: 42px; height: 56px; border-radius: 5px; object-position: top; }
+.fg-workshop .fg-icon { width: 28px; height: 28px; }
+.fg-workshop .fg-box, .fg-workshop .fg-choice {
+  background: rgba(17, 16, 14, .66);
+  border: 1px solid rgba(157, 124, 61, .36);
+  border-radius: 6px;
+  padding: 9px;
+}
+.fg-workshop .fg-set { margin-top: 8px; }
+.fg-workshop .fg-choice { text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.fg-workshop .fg-choice:disabled { opacity: .6; cursor: default; }
+.fg-workshop .fg-choice:hover:enabled, .fg-workshop .fg-choice[aria-pressed='true'] {
+  border-color: var(--gold-bright);
+  background: rgba(200, 162, 83, .15);
+}
+.fg-workshop output { color: var(--gold-bright); font-weight: bold; }
+.fg-workshop output:empty { display: none; }
+.fg-workshop summary { cursor: pointer; color: var(--gold-bright); }
+.fg-workshop input[type='number'] { width: 70px; padding: 4px; }
+.fg-workshop input[type='checkbox'] { accent-color: var(--gold-bright); vertical-align: middle; }
+.fg-workshop select { max-width: 100%; min-width: 0; }
+.fg-workshop dialog { position: fixed; margin: auto; padding: 18px; width: min(440px, 90vw); color: var(--text-primary); }
+.fg-workshop dialog::backdrop { background: rgba(5, 4, 3, .7); }
+.fg-workshop .fg-list { max-height: 40vh; overflow: auto; }
+.fg-workshop [hidden] { display: none !important; }
+.fg-workshop .fg-grid.fg-dual { grid-template-columns: minmax(260px, 1fr) minmax(0, 2.1fr); }
+.fg-workshop .fg-serial { font-weight: normal; color: var(--text-secondary); overflow-wrap: anywhere; }
+.fg-workshop .fg-candidates { max-height: 155px; overflow-y: auto; }
+.fg-workshop .fg-candidates button:focus { border-color: var(--gold-bright); outline: 1px solid var(--gold-bright); outline-offset: -3px; }
+.fg-workshop .fg-compare .gf-btn-jade { padding: 6px 16px; font-size: 13px; }
+.fg-workshop .fg-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.fg-workshop .fg-slots button { text-align: center; color:var(--gold-bright); }
+.fg-workshop .fg-slots .fg-icon { display: block; margin: auto auto 4px; }
+.fg-workshop .fg-detail { gap: 3px; }
+.fg-workshop .fg-compare { border-top: 1px solid var(--gold-dim); padding-top: 8px; }
+.fg-workshop .fg-choice, .fg-workshop .fg-box { min-width: 0; overflow-wrap: anywhere; }
+.fg-workshop .gf-card-header { flex-shrink:0; }
+@container (max-width: 640px) {
+  .fg-workshop .fg-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fg-workshop .fg-slots .fg-icon { display: none; }
+  .fg-workshop .fg-candidates { grid-template-columns: 1fr; }
+}
+@container (max-width: 790px) {
+  .fg-workshop .fg-grid { display: flex; flex-direction: column; flex: none; }
+  .fg-workshop .fg-content { max-height: 70vh; }
+  .fg-workshop .fg-column > .fg-column { flex: none; }
+}

@@ -1,0 +1,13 @@
+.fief-columns { display: grid; grid-template-columns: minmax(490px,1.2fr) minmax(380px,1fr); gap: 12px; flex: 1; min-height: 0; }
+.fief-columns > * { min-width: 0; }
+.fief-columns > :first-child > .gf-card { flex-shrink: 0; }
+.fief-columns .gf-tabs { flex-shrink: 0; }
+.fief-columns .gf-plot-tile { aspect-ratio: auto; min-height: 80px; }
+.fief-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--text-secondary); }
+.fief-note { color: #f5ab7a; font-size: 12px; }
+.fief-columns [aria-current=true] { outline: 2px solid var(--gold-bright); outline-offset: 1px; scroll-margin: 14px; }
+.fief-frame .gf-modal { overflow: auto; }
+@media (max-width: 950px) {
+  .fief-columns { grid-template-columns: minmax(0,1fr); grid-template-rows: 65vh 70vh; flex: none; }
+  .fief-columns .gf-fief-grid { grid-template-columns: repeat(auto-fit, minmax(75px,1fr)); }
+}

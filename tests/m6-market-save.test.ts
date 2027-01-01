@@ -1,0 +1,32 @@
+import {it,expect} from 'vitest';
+import {startCampaign} from '../src/m1/world';
+import {decode,encode} from '../src/m1/saves';
+import {trialFrom} from '../src/m1/debugSchemes';
+import {setPolicy,quoteTrade,confirmTrade,setLock} from '../src/m1/market';
+import {craft} from '../src/m1/forgeActions';
+
+it('真实开局和备份：保留规则、锁位与库存跨存读，试调分支改价改批量不写正式局',()=>{
+  const s=startCampaign('market-save');
+  setPolicy(s,{battle:true,forge:true,keep:[{min:1}],sell:[{min:1}]});
+  const [item]=craft(s,0,1);
+  expect(item.soldGold).toBeUndefined();
+  setLock(s,item.id,true);
+  const backup=encode(s), formal=decode(backup);
+  expect(formal.market).toEqual(s.market);
+  expect(formal.gear[0].locked).toBe(true);
+  const values={...s.rules,'market.slots':4,'market.refresh':23,'market.ticket':5};
+  const trial=trialFrom(formal,{name:'交易试调',values});
+  expect(trial.market?.slots).toHaveLength(6);
+  expect(trial.market?.slots).toEqual(s.market?.slots);
+  confirmTrade(trial,quoteTrade(trial,{kind:'refresh'}));
+  confirmTrade(trial,quoteTrade(trial,{kind:'regular',product:{kind:'ticket'},count:2}));
+  expect(trial.wallet.gold).toBe(s.wallet.gold-33);
+  expect(trial.market?.slots).toHaveLength(4);
+  expect(trial.goals).toEqual(['craft','refresh','shop']);
+  const resumed=decode(encode(trial));
+  expect(resumed.market).toEqual(trial.market);
+  expect(encode(formal)).toBe(backup);
+  expect(formal.goals).toEqual(['craft']);
+  const [a]=craft(formal,0,1),[b]=craft(resumed,0,1);
+  expect(a).toEqual(b);
+});

@@ -1,0 +1,230 @@
+/* 山河征卷：底画固定在视窗内，路与城共享一个可滚动的坐标系。 */
+.m1 .sh-map.atlas {
+  container: atlas / inline-size;
+  padding:0;
+  gap:0;
+  background:linear-gradient(#13252e15,#f2e5bf27 50%,#13252e20),url('./art/bg/bg_fief_valley.webp') center/cover;
+  box-shadow:inset 0 0 65px #121f27a6;
+}
+.atlas.sh-map :is(.sh-tools,.sh-caption) {
+  flex:none;
+  margin:0;
+  padding:5px 14px;
+  background:#101f27ed;
+  color:#f3ead4;
+  justify-content:space-between;
+  border-bottom:1px solid #ac925b;
+}
+.atlas.sh-map .sh-tools>div,.atlas.sh-map .sh-caption small {
+  padding:0;
+  background:none;
+  border:0;
+  color:inherit;
+}
+.atlas.sh-map .sh-goal { gap:9px; white-space:nowrap; font-size:14px }
+.atlas.sh-map .sh-goal b { font:600 16px var(--font-serif); color:#e4bf79; margin-right:4px }
+.atlas.sh-map .sh-tools>div:last-child { gap:4px }
+.atlas.sh-map .sh-tools button {
+  padding:0 10px;
+  height:32px;
+  min-width:32px;
+  gap:5px;
+  border:1px solid transparent;
+  background:none;
+  font-size:14px;
+  color:#f3ead4;
+}
+.atlas.sh-map .sh-tools button:is([data-testid=map-minus],[data-testid=map-plus]) {
+  padding:0;
+  background:url('./art/ui/button_square.webp') center/contain no-repeat;
+}
+.atlas.sh-map .sh-tools button:is(:hover:enabled,[aria-pressed=true]) { border-color:#ac925b; color:#ffe6ad; background-color:#62482e82 }
+.atlas.sh-map .sh-tools button[data-testid=map-ly] { color:#e4bf79 }
+.atlas.sh-map .sh-caption {
+  min-height:36px;
+  padding-block:4px;
+  color:#d5cdbb;
+  border-bottom:0;
+  border-top:1px solid #ac925b;
+  font-size:13px;
+  flex-wrap:nowrap;
+}
+.atlas.sh-map .sh-caption small { font-size:12px }
+.atlas.sh-map .sh-seed { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:42% }
+.atlas.sh-map .atlas-key { display:flex; align-items:center; gap:7px; white-space:nowrap }
+.atlas .atlas-key i { width:21px; border-bottom:3px solid #ffdb82 }
+.atlas .atlas-key i+i { border-color:#87cbb6; border-bottom-style:dashed; margin-left:9px }
+.atlas .atlas-key span { margin-left:12px; color:#c2b9a7 }
+.atlas.sh-map .sh-watch { scrollbar-width:thin }
+.atlas.sh-map .sh-watch button { flex:none; height:30px; padding:0 9px; font-size:14px }
+.atlas.sh-map .sh-viewport { overflow-anchor:none; overscroll-behavior:contain }
+.atlas.sh-map .sh-field svg { display:block }
+
+/* 远路压为一层墨线；前沿用青虚线，金线有深色衬边以跨过其他道路。 */
+.atlas.sh-map .sh-field svg path { stroke:#412f20; stroke-width:2.5px; stroke-linecap:round }
+.atlas.sh-map .sh-field svg path+path { stroke-width:1.25px; stroke-dasharray:none }
+.atlas.sh-map .sh-field svg g:first-of-type { opacity:.48 }
+.atlas.sh-map .sh-field svg .frontier path { stroke:#163834; stroke-width:4px }
+.atlas.sh-map .sh-field svg .frontier path+path { stroke:#96e5cd; stroke-width:2px; stroke-dasharray:6 6 }
+.atlas.sh-map .sh-field svg .active path { stroke:#633911; stroke-width:6px }
+.atlas.sh-map .sh-field svg .active path+path { stroke:#ffda79; stroke-width:3px; stroke-dasharray:none }
+.atlas.sh-map .sh-field:not(.near) svg path { stroke-width:1.4px }
+.atlas.sh-map .sh-field:not(.near) svg g:first-of-type path+path { display:none }
+.atlas.sh-map .sh-field:not(.near) svg :is(.active,.frontier) path { stroke-width:3.5px }
+.atlas.sh-map .sh-field:not(.near) svg :is(.active,.frontier) path+path { stroke-width:1.75px }
+
+/* 疆域铺开后，压低从家辐射的长路线，保留选中目标的每条入口。 */
+.atlas.sh-map .sh-field svg[data-wide-front] [data-road]:not([data-primary]) { opacity:.62 }
+.atlas.sh-map .sh-field svg[data-wide-front] [data-road]:not([data-primary]) path { stroke-width:3px }
+.atlas.sh-map .sh-field svg[data-wide-front] [data-road]:not([data-primary]) path+path { stroke-width:1.5px }
+
+/* 城牌留在各自格内。家独占一列，使用更大的国都图。 */
+.atlas.sh-map .sh-field button.sh-city {
+  --piece:var(--city);
+  width:var(--piece);
+  height:var(--piece);
+  min-height:0;
+  min-width:0;
+  transform:translate(-50%,-50%);
+  background:none;
+  box-shadow:none;
+  overflow:visible;
+  border:0;
+  padding:0;
+  border-radius:0;
+  transition:none;
+  color:#f3ead4;
+}
+.atlas.sh-map .sh-field.near button.sh-city.mine { --piece:min(calc(var(--cell)*.78),calc(var(--city)*1.45),264px) }
+.atlas.sh-map .sh-field button.sh-city::before { content:none }
+.atlas.sh-map .sh-city img { pointer-events:none; object-fit:contain; filter:drop-shadow(0 2px 2px #22180b80) }
+.atlas.sh-map .sh-city img.atlas-city { height:100%; position:absolute; top:-8%; left:0 }
+.atlas.sh-map .near .sh-city:not(.boss,.mine,[data-gate]) img.atlas-city { height:115%; width:115%; left:-7.5%; top:-16% }
+.atlas.sh-map .sh-city.mine img.atlas-city { top:-3% }
+.atlas.sh-map .sh-city .sh-strong { width:16%; right:2%; top:1% }
+.atlas.sh-map .sh-city .sh-fire { width:34%; left:-4%; top:-4% }
+.atlas.sh-map .sh-city:hover img:not(.atlas-city) { transform:none }
+.atlas.sh-map .sh-field button.sh-city .atlas-label {
+  left:50%; top:calc(79% - 5px);
+  padding:1px 9px;
+  line-height:20px;
+  font-size:14px;
+  color:#f3ead4;
+  border:1px solid #9a8055;
+  background:#28221dfa;
+  box-shadow:0 1px 2px #24170db3;
+  text-shadow:0 1px 1px #101d24;
+  pointer-events:auto;
+}
+.atlas.sh-map .sh-field button.sh-city small { color:#e6dec9; font-size:12px; font-weight:500; line-height:18px }
+.atlas.sh-map .sh-field button.sh-city[data-linked=true] .atlas-label { border-color:#ffdc81; box-shadow:0 0 0 1px #74461c,0 1px 3px #201709ba; color:#ffe6ae }
+.atlas.sh-map .sh-field button.sh-city[data-frontier=true] .atlas-label { background:#173935; color:#cdf4e4; border-color:#87cbb6 }
+.atlas.sh-map .sh-field button.sh-city.mine .atlas-label { top:84%; color:#b3f1de; background:#11372f; font-size:17px; padding:3px 22px }
+.atlas.sh-map .sh-field button.sh-city:is(.boss,[data-battle]) .atlas-label { background:#782b20; color:#fff1cc }
+.atlas.sh-map .sh-field button.sh-city[data-battle] small { display:block; color:#ffdf91 }
+.atlas.sh-map .sh-field button.sh-city[aria-pressed=true] { z-index:2 }
+.atlas.sh-map .sh-field:not(.mini) button.sh-city[aria-pressed=true]::before {
+  content:''; position:absolute; inset:-5% -5% 0;
+  width:auto; height:auto; border:0; border-radius:0; outline:0;
+  background:url('./art/map/marker_city_focus.webp') center/contain no-repeat;
+  filter:drop-shadow(0 1px 1px #5f3206);
+  pointer-events:none;
+  box-shadow:none;
+}
+.atlas.sh-map .sh-field button.sh-city[aria-pressed=true] .atlas-label {
+  background:#eac67e; color:#301e10; text-shadow:none;
+  border-color:#72491c; box-shadow:0 0 0 1px #fff0ae,0 2px 3px #251807ba;
+}
+.atlas.sh-map .sh-field button.sh-city[aria-pressed=true] small { color:inherit }
+.atlas.sh-map .sh-field button.sh-city:is(:hover,:focus-visible) { z-index:3; filter:none }
+.atlas.sh-map .sh-field button.sh-city:is(:hover,:focus-visible) .atlas-label { box-shadow:0 0 0 2px #fff1b7,0 2px 6px #2b1d0f }
+.atlas.sh-map .sh-field.near button.sh-city:not(.boss,.mine,[aria-pressed=true],[data-frontier=true],[data-battle]) .atlas-label {
+  background:url('./art/map/marker_city_label.webp') center/contain no-repeat;
+  min-width:106px; height:23px; justify-content:center; border:0; box-shadow:none;
+}
+.atlas.sh-map .sh-field.far button.sh-city .atlas-label { top:64%; padding:0 4px; font-size:12px; line-height:16px; height:17px }
+.atlas.sh-map .sh-field.far button.sh-city .sh-strong { width:12px }
+.atlas.sh-map .sh-field.near[data-tight] button.sh-city:not(.mine) .atlas-label {
+  top:65%; font-size:12px; line-height:16px; height:18px; padding:0 6px;
+}
+.atlas.sh-map .sh-field.near button.sh-city[data-linked=true]:not(.mine,.boss,[data-frontier=true],[data-battle]) .atlas-label {
+  min-width:0; background:#47341b; border:1px solid #ffdc81; box-shadow:0 0 0 1px #64411c;
+}
+
+/* 全览只保留可点击的城印，关、家与战火使用不同形状。切换比例不重建城图。 */
+.atlas.sh-map .sh-field.mini button.sh-city { width:min(var(--cell),30px); height:min(var(--pitch),30px); cursor:zoom-in }
+.atlas.sh-map .sh-field.mini button.sh-city :is(.atlas-city,.sh-strong,.atlas-label) { visibility:hidden; pointer-events:none }
+.atlas.sh-map .sh-field.mini button.sh-city::after {
+  content:attr(data-tier); display:grid; place-items:center;
+  width:var(--pin); height:var(--pin); line-height:1;
+  background:#292722; color:#f1dfbf; font:600 12px var(--font-sans);
+  border:1px solid #d5b683; border-radius:50%; box-sizing:border-box;
+}
+.atlas.sh-map .sh-field.mini button.sh-city[data-gate]::after { content:'关'; background:#653c25; border-radius:0 }
+.atlas.sh-map .sh-field.mini button.sh-city[data-frontier=true]::after { background:#18544a; color:white; border:2px solid #8aebc4 }
+.atlas.sh-map .sh-field.mini button.sh-city.mine::after { content:'家'; background:#16564d; color:#fff; border-radius:0 }
+.atlas.sh-map .sh-field.mini button.sh-city.boss::after { content:''; border-radius:0; background:#982a20 url('./art/map/marker_goal_flag.webp?no-inline') center/contain no-repeat; outline:1px solid #ffdc81 }
+.atlas.sh-map .sh-field.mini button.sh-city[data-linked=true]::after { color:#ffda79; border-color:#ffda79 }
+.atlas.sh-map .sh-field.mini button.sh-city[aria-pressed=true]::after { outline:2px solid #543000; background-color:#f3cb6e; color:#301e10 }
+.atlas.sh-map .sh-field.mini button.sh-city .sh-fire { width:min(30px,var(--pitch)); max-width:none; top:50%; left:50%; transform:translate(-50%,-50%) }
+.atlas.sh-map .sh-field.mini[data-pin-only] button.sh-city:not(.mine,.boss,[data-gate])::after { content:''; width:calc(var(--pin)*.58); height:calc(var(--pin)*.58); border-width:1px }
+.atlas.sh-map .sh-field.mini[data-pin-only] button.sh-city[data-tier="5"]::after { background-color:#64422a }
+.atlas.sh-map .sh-field.mini[data-pin-only] button.sh-city[data-tier="6"]::after { background-color:#923723 }
+.atlas.sh-map .sh-field.mini[data-pin-only] button.sh-city[data-frontier=true]::after { background-color:#155546; border-color:#87cbb6 }
+.atlas.sh-map .sh-field.mini[data-pin-only] button.sh-city[aria-pressed=true]::after { background-color:#f3cb6e }
+.atlas.sh-map .sh-field.mini button.sh-city:is(:hover,:focus-visible) .atlas-label { visibility:visible; top:auto; bottom:100%; font-size:13px; line-height:18px }
+.atlas.sh-map .sh-field.mini button.sh-city[data-north]:is(:hover,:focus-visible) .atlas-label { top:100%; bottom:auto }
+.atlas.sh-map .sh-field.mini button.sh-city[data-edge=left] .atlas-label { left:0; transform:none }
+.atlas.sh-map .sh-field.mini button.sh-city[data-edge=right] .atlas-label { left:auto; right:0; transform:none }
+
+@container atlas (max-width:760px) {
+  .atlas.sh-map .sh-field.mini[data-pin-only] button.sh-city:is(.mine,[data-gate])::after { content:'' }
+  .atlas.sh-map .sh-tools { padding:5px 8px }
+  .atlas.sh-map .sh-tools button { padding:0 5px }
+  .atlas.sh-map .sh-tools .sh-goal { font-size:12px; gap:5px }
+  .atlas.sh-map .sh-goal b { font-size:14px }
+}
+@container atlas (max-width:610px) {
+  .atlas.sh-map .sh-tools { display:grid; justify-content:stretch; gap:3px }
+  .atlas.sh-map .sh-tools .sh-goal { justify-content:center }
+  .atlas.sh-map .sh-goal img { width:18px; height:20px }
+  .atlas.sh-map .sh-tools>div:last-child { overflow-x:auto; justify-content:safe center }
+  .atlas.sh-map .sh-tools button img { display:none }
+  .atlas.sh-map .sh-tools button:is([data-testid=map-minus],[data-testid=map-plus]) img { display:block }
+  .atlas.sh-map .sh-tools button { flex:none; font-size:13px; padding-inline:4px }
+  .atlas.sh-map .sh-caption { padding-inline:7px }
+  .atlas.sh-map .sh-caption .atlas-key span { display:none }
+  .atlas.sh-map .sh-watch+.sh-seed { display:none }
+}
+
+/* 情报同时出现在舆图和出征窗口，不改两处侧栏外框。 */
+.m1 .atlas-intel {
+  display:grid;
+  gap:5px;
+  margin-block:8px;
+  font-size:14px;
+  line-height:1.55;
+  color:#f3ead4;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.m1 .atlas-intel .intel-force,.m1 .atlas-intel .intel-types {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:3px 10px;
+}
+.m1 .atlas-intel .intel-force { justify-content:space-between }
+.m1 .atlas-intel .intel-force b { font-size:19px; color:#f4d28c }
+.m1 .atlas-intel .intel-types { color:#ded4bf }
+.m1 .atlas-intel small { margin:0; color:#c2b9a7; font-size:13px }
+.m1 .atlas-intel div small { display:inline-block }
+.m1 .atlas-intel p { font-size:14px; margin:4px 0; line-height:1.65 }
+.m1 .atlas-intel details { border:0; margin:0; padding:0; border-top:1px solid #e4bf793d }
+.m1 .atlas-intel details summary { cursor:pointer; padding:7px 0 3px; color:#e4bf79; font-size:14px; flex-wrap:wrap }
+.m1 .atlas-intel details summary:hover { color:#ffe7b5 }
+.m1 .atlas-intel details summary:focus-visible { outline:2px solid #e4bf79 }
+.m1 .atlas-intel .intel-elites { overflow:auto; max-height:min(230px,26vh); scrollbar-width:thin }
+.m1 .atlas-intel .intel-elites p+p { border-top:1px solid #e4bf7926; padding-top:5px }
+.m1 .atlas-intel .intel-elites p small { display:block }
+.m1 .atlas-intel .intel-elites strong { color:#f4d28c }

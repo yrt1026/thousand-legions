@@ -1,0 +1,46 @@
+/* 结算只滚动战绩与物品，结局、保存回执和下一步始终相邻。 */
+.sh-end {
+  display:flex; align-items:safe center; height:100%; overflow:auto; padding:4vh 7vw;
+  background:linear-gradient(90deg,#0d1826ba,#0d192522),url(./art/bg/bg_title_scroll.webp) center/cover;
+}
+.sh-end.victory { background-image:linear-gradient(90deg,#0e1e2b85,transparent 70%),url(./art/bg/bg_luoyang_victory.webp) }
+.sh-end.defeat { background-image:linear-gradient(105deg,#150f0ff2,#17151b70),url(./art/bg/bg_title_scroll.webp) }
+.sh-end section {
+  display:flex; flex-direction:column; width:min(94vw,680px); max-height:91dvh;
+  padding:clamp(20px,3vw,38px); background:linear-gradient(130deg,#192c33f7,#0b171ff2);
+}
+.sh-end section[data-testid=cycle-choice] { width:min(94vw,565px) }
+.sh-end .sh-honor,.sh-record { display:flex; align-items:center; gap:20px; overflow-wrap:anywhere; flex:none }
+.sh-end .sh-honor { margin-bottom:12px }
+.sh-end .sh-honor small,.sh-record small { display:block; font-size:14px; color:var(--mist) }
+.sh-end h1 { font:700 clamp(38px,5.5vh,68px)/1.3 var(--brush); margin:4px 0 0 }
+.sh-end h3 { line-height:1.75 }
+.sh-end.defeat h1 { color:#f0b09e }
+.sh-end p { font-size:15px; color:var(--paper); overflow-wrap:anywhere; margin:6px 0 }
+.sh-end p.sh-choice { border-top:1px solid var(--line); padding-top:14px; color:#f7d8a8 }
+.sh-end [role=alert] { color:#ffb799 }
+.sh-receipt { border-block:1px solid var(--line); padding:12px 0; margin:12px 0 }
+.sh-receipt strong { font:600 19px/1.6 var(--font-serif); color:var(--jade) }
+.sh-account { overflow:auto; padding-right:6px }
+.sh-review,.sh-loot { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 16px }
+.sh-review button,.sh-loot button { flex:auto; padding:7px 8px }
+.sh-loot button { color:var(--gold) }
+.sh-loot small { color:var(--mist) }
+.sh-history button { width:100%; justify-content:space-between; margin-bottom:4px }
+.sh-history span,.sh-end footer small { color:var(--gold) }
+.sh-end footer small { flex-basis:100%; overflow-wrap:anywhere }
+.sh-end footer button { flex:auto; min-height:44px }
+.sh-end footer { gap:8px }
+.sh-record { flex-wrap:wrap; gap:14px; padding:8px }
+.sh-record>div { flex:1 }
+.sh-record strong { font:600 23px var(--font-serif) }
+.sh-record p { width:100%; border-top:1px solid var(--line); padding-top:16px; font-size:16px; color:var(--paper); margin-bottom:0 }
+@media (max-width:760px), (max-height:590px) {
+  .sh-end { padding:3vw }
+  .sh-end section { display:block; padding:18px }
+  .sh-end .sh-honor { gap:10px }
+  .sh-end .sh-honor img { width:70px; height:70px }
+  .sh-end h1 { font-size:32px }
+  .sh-end .sh-honor small { font-size:12px }
+  .sh-end .sh-account { overflow:visible }
+}

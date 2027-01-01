@@ -1,0 +1,11 @@
+.hv-stats {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(6px,1vw,18px);
+  font-variant-numeric:tabular-nums; align-items:stretch; container-type:inline-size;
+}
+.hv-stat { display:flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:center; text-align:center; font-weight:600; overflow-wrap:anywhere }
+.hv-stat > span { flex-basis:100% }
+.hv-stat > i { flex-basis:100%; align-self:end; height:5px; background:#020e16a6; box-shadow:inset 0 0 0 1px #cfb07e42 }
+.hv-stat > i > i { display:block; height:100%; background:#dbb575 url(./art/ui/progress_fill.webp) center / cover }
+@container (max-width:415px) {
+  .hv-stat > span { word-spacing:4em; line-height:1.45 }
+}

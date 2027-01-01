@@ -1,0 +1,113 @@
+/* 名册、原画、决策页独立；切换配装或查看长技能时保留本人和五维。 */
+.m1-panel.m1-panel-heroes:has(.hd-layout) { width:min(1400px,96vw); height:min(850px,94dvh) }
+.m1-panel .hd-empty { display:flex; flex-direction:column; gap:20px; align-items:center; padding:60px 16px }
+.hd-layout { flex:1; overflow-wrap:anywhere; grid-template-rows:minmax(0,1fr) }
+.m1-panel-heroes .hd-layout .ae-person { scroll-margin-top:106px }
+.m1-panel-heroes .hd-layout .ae-person .m1-panel-face { width:52px; height:52px; object-position:center }
+.m1-panel-heroes .hd-layout .ae-person [data-hero] span { min-width:0; font-size:15px; font-weight:600 }
+.m1-panel-heroes .hd-layout .ae-person [data-hero][aria-pressed=true] { border-color:var(--gold); background:#e4bf7921 }
+.m1-panel-heroes .hd-layout .ae-entries { position:sticky; top:-10px; background:#101e24; z-index:1; padding-block:8px }
+.m1-panel-heroes .hd-layout .hd-record {
+  display:grid; grid-template-columns:minmax(0,35%) minmax(0,1fr); grid-template-rows:minmax(0,1fr);
+  gap:clamp(16px,2vw,30px); padding:18px 22px; min-height:0;
+}
+.hd-identity { display:flex; flex-direction:column; min-height:0; gap:12px }
+.hd-art {
+  flex:1; position:relative; isolation:isolate; display:flex; align-items:end; min-height:210px;
+  background:#293938; border:1px solid var(--line);
+}
+.hd-art::before,.hd-art::after { content:''; position:absolute; inset:0; pointer-events:none }
+.hd-art::before { z-index:-2; background:url(./art/bg/bg_court_hall.webp) center / cover; opacity:.5 }
+.hd-art::after { border:1px solid; border-image:url(./art/ui/frame_portrait.webp) 17% / 38px stretch }
+.hd-art .m1-panel-portrait { position:absolute; inset:0; width:100%; height:96%; border:0; object-position:center 38%; background:none; z-index:-1 }
+.hd-signature { flex:1; padding:56px 18px 20px; background:linear-gradient(transparent,#07171dcf 42%,#07171d); text-shadow:0 2px 3px #000 }
+.m1-panel .hd-signature h3 { font:700 clamp(21px,1.9vw,31px)/1.5 var(--brush); letter-spacing:.03em; color:var(--paper); display:inline }
+.hd-signature span { color:var(--mist); font-size:13px }
+.hd-signature > div { color:var(--gold) }
+.hd-identity .hd-exp { display:grid; text-align:left; grid-template-columns:minmax(0,1fr); gap:5px; background:#07151b61; border:0; padding:10px 12px }
+.hd-exp > span:not(.hd-meter) { display:flex; gap:6px; align-items:center; flex-wrap:wrap }
+.hd-exp button { flex-wrap:wrap; justify-content:start; text-align:left; border:none; padding:4px 0; background:none; color:var(--paper) }
+.hd-exp b { margin-left:auto }
+.hd-identity .hd-meter,.hero-skill .hd-meter { display:block; height:9px; background:url(./art/ui/progress_track.webp) center/100% 100% no-repeat; padding:2px; margin-block:3px }
+.hd-meter > i { display:block; height:100%; background:#dbb575 url(./art/ui/progress_fill.webp) center / cover }
+.hd-command { display:grid; grid-template-rows:auto auto minmax(0,1fr); grid-template-columns:minmax(0,1fr); min-height:0 }
+.hd-overview { padding-block:0 18px }
+.hd-overview .hv-stats { margin-top:14px }
+.hd-overview .hv-stat { font-size:16px }
+.hd-overview [data-cap] { font-size:22px }
+.hd-skill-name { font:700 21px var(--brush); color:var(--gold) }
+.hd-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; border-bottom:1px solid var(--line) }
+.hd-tabs button { font:600 16px var(--font-serif); color:var(--mist); border:0; border-radius:0; min-height:42px; padding:6px 4px; background:#09192066 url(./art/ui/tab_idle.webp) center / 100% 100% no-repeat }
+.hd-tabs button[aria-pressed=true] { color:var(--gold); background:#d2ae6c24; box-shadow:inset 0 -3px var(--gold) }
+.hd-pages { overflow:auto; scrollbar-width:thin; padding:12px 10px 8px 0; scrollbar-gutter:stable }
+.hd-pages [data-recommend] b { color:#87cbb6 }
+.hd-pages [data-recommend] { margin-top:0 }
+.hd-layout .hd-pages .arm-slot { flex-wrap:wrap; justify-content:flex-end; padding-block:7px; gap:5px }
+.hd-layout .hd-pages .arm-slot [data-slot] { flex:1 0 100%; padding:3px 6px; gap:10px; background:none }
+.hd-layout .hd-pages .arm-slot [data-slot]:hover { background:#e4bf7915 }
+.hd-layout .arm-slot button:not([data-slot]) { padding:4px 12px }
+.hd-rules { padding:12px 0; border-top:1px solid var(--line); color:var(--mist) }
+.hd-rules summary { color:var(--gold); cursor:pointer }
+.hero-details { margin:8px 0 16px; font-size:14px; line-height:1.75; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.hero-details dl { margin:4px 0 12px }
+.hero-details dl > div,.hero-troop { display:flex; gap:10px; padding:6px 0; border-top:1px solid #93774350 }
+.hero-details dt { min-width:8em; font-weight:600 }
+.hero-details dd { margin:0 }
+.hero-troop { margin-top:5px }
+.hero-troop > b { flex:none }
+.hero-field { background:#06111b66; padding:10px 12px }
+.hero-skill { margin-top:10px; padding-top:12px; border-top:1px solid var(--line) }
+.hero-skill > div { margin-top:10px }
+.hero-skill > [data-axis] { line-height:1.9; font-size:15px }
+.hero-skill .hd-skill-title { font:700 20px var(--brush) }
+.hero-skill .hd-effect { font-size:15px; line-height:1.9; margin-block:12px }
+.hero-growth { display:block; margin-block:4px; font-variant-numeric:tabular-nums }
+.hero-details [data-axis=bravery] { color:#ffb69e }
+.hero-details [data-axis=intellect] { color:#a0d4eb }
+.hero-details [data-axis=toughness] { color:#92dabe }
+.hero-details [data-axis=agility] { color:#d5bfef }
+.hero-details [data-axis=leadership] { color:#ffda90 }
+.hd-shared { padding:8px 0 18px; min-height:145px }
+.hd-pages .hd-levels { margin-top:16px; gap:6px }
+.hd-levels button { flex:auto; padding-inline:8px }
+.hd-xp-plan { margin-top:14px; padding:14px; background:#03131b6b }
+.hd-xp-gain { display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:12px 6px; padding-block:18px }
+.hd-xp-gain > div { text-align:center }
+.hd-xp-plan > b,.hd-xp-plan .mp-bad { font-size:16px; font-weight:600 }
+.hd-xp-plan .mp-row { border-top:1px solid var(--line); padding-top:12px }
+.hd-dismiss { border-top:1px solid var(--line); padding-block:18px 26px; overflow-wrap:anywhere }
+.hd-pages:has(.hd-dismiss [role=group]) .hd-shared { display:none }
+.hd-dismiss [role=group] .mp-row { position:sticky; bottom:0; justify-content:end; background:var(--ink); border-top:1px solid var(--line); padding:10px }
+.hd-return { padding-block:5px }
+.hd-return small { display:inline; margin-left:6px }
+@media (min-height:920px) and (min-width:1100px) {
+  .hd-pages,.hero-details,.hero-skill .hd-effect { font-size:16px }
+  .hd-overview { padding-block:14px 28px }
+  .hd-overview .hv-stats { margin-top:28px }
+  .hd-overview .hv-stat { gap:9px; font-size:18px }
+  .hd-pages { padding-top:22px }
+}
+@media (max-width:1100px) {
+  .m1-panel.m1-panel-heroes > .mp-split.hd-layout { grid-template-columns:220px minmax(0,1fr) }
+  .m1-panel-heroes .hd-layout .hd-record { gap:12px; padding:12px }
+  .hd-tabs button,.hd-overview .hv-stat { font-size:14px }
+  .hd-signature { padding:44px 12px 14px }
+}
+@media (max-width:820px) {
+  .m1-panel.m1-panel-heroes > .mp-split.hd-layout { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) }
+  .m1-panel-heroes .hd-layout .ae-entries { position:static; padding:0 }
+  .m1-panel-heroes .hd-layout .ae-person { scroll-margin:0 }
+  .hd-layout .ae-rank button,.hd-layout .ae-entries button,.hd-tabs button,.hd-pages button { min-height:44px }
+}
+@media (max-width:700px), (max-height:590px) {
+  .m1-panel-heroes .hd-layout .hd-record { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; display:block }
+  .hd-identity { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); margin-bottom:12px; gap:6px }
+  .hd-signature { padding:44px 10px 10px; font-size:13px }
+  .m1-panel .hd-signature h3 { font-size:17px }
+  .hd-command { display:block }
+  .hd-tabs { position:sticky; top:-12px; background:var(--ink); z-index:1 }
+  .hd-pages { overflow:visible; padding-right:0 }
+  .hero-details dl > div { display:block }
+  .hero-field { padding:6px 8px }
+  .hd-identity .hd-exp { padding:6px; align-content:center }
+}

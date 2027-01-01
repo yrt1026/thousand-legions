@@ -1,0 +1,70 @@
+.m1-panel.m1-panel-tech { width:min(1080px,96vw) }
+.ms-body { line-height:1.55; font-size:14px; font-variant-numeric:tabular-nums; overscroll-behavior:contain }
+.ms-body img { object-fit:contain }
+.ms-status, .ms-road > div, .ms-status > b, .ms-history, .ms-empty { display:flex; align-items:center; flex-wrap:wrap; gap:4px 20px }
+.ms-status h3 strong { font-size:30px; color:var(--paper) }
+.ms-status > b { gap:6px }
+.ms-road { flex:1 1 340px }
+.ms-road > div, .ms-history { justify-content:space-between }
+.ms-progress { width:100%; height:8px; accent-color:var(--gold); display:block; margin-top:6px }
+@media (forced-colors:none) {
+  .ms-progress { appearance:none; border:0; background:#0b141a url(./art/ui/progress_track.webp) center/auto 100% }
+  .ms-progress::-webkit-progress-bar { background:transparent }
+  .ms-progress::-webkit-progress-value { background:var(--gold) url(./art/ui/progress_fill.webp) center/auto 100% }
+  .ms-progress::-moz-progress-bar { background:var(--gold) url(./art/ui/progress_fill.webp) center/auto 100% }
+}
+.ms-body summary { cursor:pointer; color:var(--gold); padding-block:5px }
+.ms-body summary:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+.ms-rules { margin:4px 0 8px }
+.ms-rules summary small { margin-left:16px }
+.ms-rules p { margin:0 0 4px }
+.ms-offers, .ms-chosen { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr)) }
+.ms-offers article {
+  display:flex; flex-direction:column; gap:10px; min-width:0; padding:15px;
+  background:#192c33; border:1px solid #a48a594f; border-top:2px solid #b2945c;
+}
+.ms-offers .ms-selected { background:#283530; border-color:var(--gold); outline:1px solid #e4bf7970; outline-offset:-5px }
+.ms-notes { max-height:18dvh; overflow:auto; scrollbar-width:thin }
+.ms-title, .ms-benefit, .ms-buttons { display:flex; align-items:center; gap:10px }
+.ms-title { gap:16px; flex:none }
+.ms-offers .ms-title { justify-content:center; padding:3px 0 15px; background:url(./art/ui/rule_section.webp) center bottom / 100% auto no-repeat }
+.ms-title strong { display:block; color:var(--paper); font:700 24px/1.35 var(--brush); letter-spacing:.08em }
+.ms-body .ms-title small { margin:0; color:var(--gold) }
+.ms-benefit { justify-content:space-between; color:var(--mist) }
+.ms-offers .ms-benefit { margin:12px 0 6px }
+.ms-body .ms-benefit b { font-size:21px; color:var(--jade); white-space:nowrap }
+.ms-body article p { color:var(--paper); margin:8px 0; line-height:1.7 }
+.ms-body .ms-notes p { color:var(--mist) }
+.ms-growth { margin:8px 0; line-height:1.4 }
+.ms-columns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; text-align:center; font-size:13px; color:var(--mist); overflow-wrap:anywhere }
+.ms-columns > :first-child { text-align:left }
+.ms-columns > :last-child { text-align:right; color:var(--jade) }
+.ms-body .ms-growth small { display:block; font-size:12px; margin:4px 0 0 }
+.ms-numbers { color:var(--paper); font-size:16px }
+.ms-numbers strong { color:var(--gold) }
+.ms-bar { margin:4px 0; height:5px; background:var(--jade) }
+.ms-bar span { display:block; height:100%; background:#ba995f }
+.ms-buttons { gap:6px; flex-wrap:wrap; margin-top:auto }
+.ms-body .ms-buttons small { flex-basis:100%; text-align:center; margin:0; color:var(--gold) }
+.ms-buttons button { flex:1 0 auto; min-height:38px; padding:6px 8px }
+.ms-history { margin:18px 0 8px; border-top:1px solid var(--line); padding-top:12px }
+.ms-chosen { align-items:start; gap:4px 16px; grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr)) }
+.ms-chosen details { padding:4px 10px; border-bottom:1px solid #ad8e5644 }
+.ms-chosen details[open], .ms-chosen details:hover { background:#192c33 }
+.ms-chosen summary { display:flex; gap:12px; align-items:center }
+.ms-chosen summary::-webkit-details-marker { display:none }
+.ms-chosen .ms-title { gap:10px }
+.ms-chosen .ms-title strong, .ms-chosen .ms-benefit b { font-size:17px }
+.ms-chosen .ms-benefit { text-align:right; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; gap:0 8px }
+.ms-chosen details[open] .ms-more { transform:rotate(180deg) }
+.ms-empty { justify-content:center; color:var(--mist); font:18px var(--brush); min-height:116px; background:linear-gradient(#101d24c4,#101d24de),url(./art/bg/bg_fief_valley.webp) center 40%/cover }
+.ms-body:has(.ms-offers) .ms-empty { background:none; min-height:0; font-size:14px }
+@media(max-width:620px) {
+  .m1-panel .ms-body { padding:10px 12px 18px }
+  .ms-status h3 strong { font-size:22px }
+  .ms-offers .ms-title { justify-content:flex-start }
+  .ms-offers .ms-title img { width:48px; height:48px }
+  .ms-chosen summary { gap:6px }
+  .ms-chosen .ms-title { gap:5px }
+  .ms-chosen .ms-benefit { font-size:12px }
+}
