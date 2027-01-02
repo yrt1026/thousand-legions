@@ -147,5 +147,5 @@ it('背包宝石按实际已提供的属性图展示，缺图保留属性名', (
   const html = renderToStaticMarkup(createElement(GearBag,props));
   expect(html).toContain('/assets/items/gem_bravery.webp');
   expect(html).toContain('统帅宝石');
-  expect(html).not.toContain('gem_leadership.webp');
+  expect(html).toContain('/assets/items/gem_leadership.webp');
 });

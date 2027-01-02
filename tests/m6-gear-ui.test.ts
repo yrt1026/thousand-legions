@@ -33,7 +33,7 @@ it('背包有组合筛选、培养和交易入口，重复特效说明不叠加�
 it('空装备背包也可看闲置宝石种类、等级与盾形保护券标记',()=>{
   const p=props();p.s.gear=[];p.s.market!.gems={'crit:6':2};p.s.market!.tickets=3;
   const html=render(createElement(GearBag,p));
-  expect(html).toContain('暴击率宝石 6 级');expect(html).toContain('lucide-shield-check');expect(html).toContain('保护券 3 张');
+  expect(html).toContain('暴击率宝石 6 级');expect(html).toContain('item_enhance_ticket.webp');expect(html).toContain('保护券 3 张');
 });
 
 import {Forge} from '../src/m1/Forge';

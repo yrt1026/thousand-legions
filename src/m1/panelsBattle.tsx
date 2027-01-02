@@ -5,7 +5,7 @@ import { computeEffectiveAgility } from '../engine/combat/battleSession';
 import { getUnitEffectiveMove, getUnitEffectiveRange, getUnitSkillRange } from '../engine/combat/skillResolver';
 import type { BattleUnitState, CityBattleSession } from '../types/combat';
 import { enemyUrl } from './m2Terrain';
-import { Battlefield, Chronicle, battleName } from './Battlefield';
+import { Battlefield, Chronicle, battleName, useBattleFrame } from './Battlefield';
 import { liveModel, type Event } from './m2Field';
 import { cost, stats } from './combat';
 import { continueSupply, retreat } from './world';
@@ -53,7 +53,7 @@ function UnitStates({u,pending}:{u:BattleUnitState;pending:boolean}) {
   return <>{marks.map(([show,key,name])=>show && <span className="mv-status" key={key}><ArtGlyph name={`status_${key}`} size={18}/>{name}</span>)}</>;
 }
 
-function UnitInfo({ b, u, roster }: { b: CityBattleSession; u: BattleUnitState; roster:Roster }) {
+function UnitInfo({ b, u, roster, liveCount, liveShield }: { b: CityBattleSession; u: BattleUnitState; roster:Roster; liveCount?:number; liveShield?:number }) {
   const line = stats(b, u.uid);
   const v=b.m3Rules;
   const skill=attacker(u) && v ? skillAt(roster[u.templateId],u.stats.level,v,u.stats) : undefined;
@@ -61,20 +61,21 @@ function UnitInfo({ b, u, roster }: { b: CityBattleSession; u: BattleUnitState; 
   const cast=skill && !disabled && skillRangeText(skill,getUnitSkillRange(u));
   const acting = b.roundPhase === 'acting' && b.turnQueue.indexOf(u.uid) >= b.turnCursor;
   const first = u.waitingToEnter || u.enteredOnRound === (acting ? b.round : b.round + 1);
-  const food = attacker(u) ? cost(u.count, u.troopTypeId, b.m1?.units[u.uid]?.mods, line.wall, b.m3Rules, b.m3Chosen, first) : 0;
-  const shield = u.buffs.reduce((n, buff) => n + (buff.shieldHp ?? 0), 0);
+  const shownCount = liveCount ?? u.count;
+  const food = attacker(u) ? cost(shownCount, u.troopTypeId, b.m1?.units[u.uid]?.mods, line.wall, b.m3Rules, b.m3Chosen, first) : 0;
+  const shield = liveShield ?? u.buffs.reduce((n, buff) => n + (buff.shieldHp ?? 0), 0);
   const gate = b.entrances.find(e=>e.id===u.entranceId);
   const capacity=u.stats.capacity??u.maxCount;
   return <div className="mp-inspect">
     {attacker(u) ? <Portrait hero={roster[u.templateId]}/> : <img className="m1-panel-face" src={enemyUrl(u.category)} alt="" style={{objectFit:'contain'}}/>}
     <div className="mv-card-title"><strong className={attacker(u) ? 'mp-good' : 'mp-bad'}>{battleName(u,roster)}　{troop(u.troopTypeId).name}</strong> <small>{position(u)}</small>
-      <div>兵力 {u.count} / {capacity}　实损敌兵 {u.totalKills}</div>
-      <div className={`mv-line ${attacker(u)?'mp-good':'mp-bad'}`}><i style={{width:`${Math.min(100,u.count*100/Math.max(1,capacity))}%`}}/></div>
+      <div>兵力 {shownCount} / {capacity}　实损敌兵 {u.totalKills}</div>
+      <div className={`mv-line ${attacker(u)?'mp-good':'mp-bad'}`}><i style={{width:`${Math.min(100,shownCount*100/Math.max(1,capacity))}%`}}/></div>
       <UnitStates u={u} pending={b.m1?.pending?.uid===u.uid}/>
       {line.wall && <span className="mv-status"><ArtGlyph name="status_stance"/>坚壁</span>}
     </div>
     <div className="mv-card-stats">
-      {attacker(u) && <div>出征上限 {capacity}　超额 +{Math.max(0,u.count-capacity)}</div>}
+      {attacker(u) && <div>出征上限 {capacity}　超额 +{Math.max(0,shownCount-capacity)}</div>}
       {u.elite && <div className="mp-bad"><ArtGlyph name={`status_elite_${eliteGlyph[u.elite]}`}/> {eliteInfo(u.elite,b.m3Rules)}</div>}
       <div>移动 {getUnitEffectiveMove(u)}　普攻射程 {getUnitEffectiveRange(u)}　敏捷 {+computeEffectiveAgility(u).toFixed(2)}</div>
       {!!u.basicRangeBonus && <div>强弓 · 普攻射程 +{u.basicRangeBonus} 格</div>}
@@ -135,6 +136,23 @@ export function Battle({ s, target, open, run, speed, rate, finale, endFinale }:
     return {units,army,guards,model,numbers};
   },[b,finale,b?.round,b?.units.length,b?.events.at(-1),b?.turnCursor,b?.roundPhase,alert]);
   if (!board && !finale) return <p className="m1-panel-body">此处会战已结束。</p>;
+  return <BattleStage s={s} target={target} open={open} run={run} speed={speed} rate={rate}
+    finale={finale} endFinale={endFinale} b={b} board={board} memory={memory}
+    inspected={inspected} inspect={inspect} query={query} search={search}
+    offset={offset} setOffset={setOffset} withdraw={withdraw} ask={ask} focus={focus} setFocus={setFocus}/>;
+}
+
+function BattleStage({ s, target, open, run, speed, rate, finale, endFinale, b, board, memory,
+  inspected, inspect, query, search, offset, setOffset, withdraw, ask, focus, setFocus }:
+  Pick<WatchProps,'s'|'target'|'open'|'run'|'speed'|'rate'|'finale'|'endFinale'> & {
+    b: CityBattleSession & {marchLog?: string[]};
+    board?: {units:BattleUnitState[]; army:BattleUnitState[]; guards:BattleUnitState[]; model:ReturnType<typeof liveModel>; numbers:Map<string,number>};
+    memory: ViewPrefs; inspected?: string; inspect: (u?:string)=>void; query: string; search: (q:string)=>void;
+    offset: number; setOffset: (n:number)=>void; withdraw?: {uid?:string}; ask: (w?:{uid?:string})=>void;
+    focus?: Event; setFocus: (e?:Event)=>void;
+  }) {
+  const alert = finale ? null : s.alert;
+  const activeRate=finale?.model.rate??rate;
   const units=board?.units??[],army=board?.army??[],guards=board?.guards??[];
   const starving=army.filter(u=>u.starved);
   const gap=alert?Math.max(0,alert.need-s.wallet.grain):0;
@@ -150,6 +168,8 @@ export function Battle({ s, target, open, run, speed, rate, finale, endFinale }:
     if(activeRate) speed(0); else save();
   };
   const focused=!activeRate?(focus && model.events.includes(focus)?focus:memory.round===model.round?model.events[memory.focus??-1]:undefined):undefined;
+  const frame=useBattleFrame(model,memory,focused,finale?()=>endFinale?.(finale):undefined);
+  const liveByUid=useMemo(()=>frame.animate?new Map(frame.snapshot.units.map(u=>[u.uid,u])):undefined,[frame.animate,frame.snapshot]);
   const locate=(e:Event)=>{
     const mark=focused===e?undefined:e;
     memory.focus=mark?model.events.indexOf(mark):undefined;
@@ -171,12 +191,26 @@ export function Battle({ s, target, open, run, speed, rate, finale, endFinale }:
     if(activeRate) speed(0);else save();
   };
   const matches=(u:BattleUnitState)=>!query || `${battleName(u,s.roster)}${u.elite??''}${troop(u.troopTypeId).name}`.includes(query.trim());
-  const results=[...army.filter(matches),...guards.filter(matches)];
+  const rosterUnits=useMemo(()=>{
+    if(!b) return {ally:[] as BattleUnitState[], guard:[] as BattleUnitState[]};
+    if(!liveByUid) return {ally:army, guard:guards};
+    const shown=b.units.filter(u=>(liveByUid.get(u.uid)?.count??0)>0 || (u.waitingToEnter && u.alive && !u.retreated && u.count>0));
+    return {ally:shown.filter(attacker), guard:shown.filter(u=>!attacker(u))};
+  },[b,liveByUid,army,guards]);
+  const results=[...rosterUnits.ally.filter(matches),...rosterUnits.guard.filter(matches)];
   const pageSize=24, page=Math.max(0,Math.min(offset,Math.ceil(results.length/pageSize)-1));
   const visible=results.slice(page*pageSize,(page+1)*pageSize);
   const leave=(uid?:string)=>{ speed(0); ask({uid}); };
   const withdrawing=withdraw?.uid?army.filter(u=>u.uid===withdraw.uid):army;
-  const allies=finale?.model.attackerTroops??amount(army), foes=finale?.model.defenderTroops??amount(guards);
+  // 动画播放期间，顶部兵力与队数随当前帧同步扣减，避免未出手前就提前归零。
+  const waitingAllies=finale?[]:(model.waiting??[]).filter(u=>u.side==='attacker' && u.count>0);
+  const waitingFoes=finale?[]:(model.waiting??[]).filter(u=>u.side==='defender' && u.count>0);
+  const snapAllies=frame.animate?frame.snapshot.units.filter(u=>u.side==='attacker' && u.count>0):undefined;
+  const snapFoes=frame.animate?frame.snapshot.units.filter(u=>u.side==='defender' && u.count>0):undefined;
+  const allies=snapAllies?snapAllies.reduce((n,u)=>n+u.count,0)+waitingAllies.reduce((n,u)=>n+u.count,0):finale?.model.attackerTroops??amount(army);
+  const foes=snapFoes?snapFoes.reduce((n,u)=>n+u.count,0)+waitingFoes.reduce((n,u)=>n+u.count,0):finale?.model.defenderTroops??amount(guards);
+  const allyTeams=snapAllies?snapAllies.length+waitingAllies.length:army.length;
+  const foeTeams=snapFoes?snapFoes.length+waitingFoes.length:guards.length;
   const resume = () => {
     const last = s.reports[0];
     if (run(continueSupply) && !s.alert && !s.outcome && last === s.reports[0]) speed(1);
@@ -187,8 +221,8 @@ export function Battle({ s, target, open, run, speed, rate, finale, endFinale }:
         <small>城防 +{field.cityDefenseBonusPct}%　{field.cols} × {field.rows}</small></div>
       <div className="mv-strength" role="group" aria-label="兵力对比">
         <ArtGlyph name="hud_flag_ally" size={41}/>
-        <strong className="mp-good">我军 {allies} {!finale && <small>{army.length} 队</small>}</strong>
-        <strong className="mp-bad">守军 {foes} {!finale && <small>{guards.length} 队</small>}</strong>
+        <strong className="mp-good">我军 {allies} {(!finale || frame.animate) && <small>{allyTeams} 队</small>}</strong>
+        <strong className="mp-bad">守军 {foes} {(!finale || frame.animate) && <small>{foeTeams} 队</small>}</strong>
         <ArtGlyph name="hud_flag_defender" size={41}/>
         <div className="mv-scale" aria-hidden="true"><i style={{flex:allies}}/><i style={{flex:foes}}/></div>
       </div>
@@ -197,7 +231,7 @@ export function Battle({ s, target, open, run, speed, rate, finale, endFinale }:
     <div className="mp-arena">
       <Battlefield title={`${s.cities[target].name}会战棋盘`} model={model} heroes={s.roster} owners={Object.keys(s.heroes)}
         memory={memory} rules={b?.m3Rules??s.rules} inspect={choose} focus={focused} locate={locate} save={save}
-        onDone={finale?()=>endFinale?.(finale):undefined}/>
+        frame={frame}/>
       {!finale && withdraw && withdrawing.length>0 ? <div className="mp-warning mp-row" role="alert">
         <div><strong>{withdraw.uid?battleName(withdrawing[0],s.roster):'全军'}撤退</strong>　可带回 {withdrawing.reduce((n,u)=>n+returnable(u),0)} 兵
           <div>{withdrawing.length===army.length?'本场会战将以撤退结算。':'该队回城，其他部队继续作战。'}已耗粮草不退。</div></div>
@@ -230,11 +264,12 @@ export function Battle({ s, target, open, run, speed, rate, finale, endFinale }:
             <small>{board?.numbers.get(uid)??'候'}</small>
             {attacker(u)?<MiniFace hero={s.roster[u.templateId]} name={name}/>:<img src={enemyUrl(u.category)} alt="" style={{objectFit:'contain'}}/>}
             <strong className={attacker(u)?'mp-good':'mp-bad'}>{name}</strong>
-            <span>{u.starved||uid===alert?.uid?'断粮':u.waitingToEnter?'待入场':u.elite?<><ArtGlyph name="hud_elite" size={16}/>精英·{u.elite}</>:troop(u.troopTypeId).name}</span><span>{u.count}</span>
+            <span>{u.starved||uid===alert?.uid?'断粮':u.waitingToEnter?'待入场':u.elite?<><ArtGlyph name="hud_elite" size={16}/>精英·{u.elite}</>:troop(u.troopTypeId).name}</span><span>{liveByUid?.get(uid)?.count ?? u.count}</span>
           </button>;
         })}
       </div>}
-      {selected && <div key={selected.uid} className="mv-card"><UnitInfo b={b} u={selected} roster={s.roster}/>
+      {selected && <div key={selected.uid} className="mv-card"><UnitInfo b={b} u={selected} roster={s.roster}
+        liveCount={liveByUid?.get(selected.uid)?.count} liveShield={liveByUid?.get(selected.uid)?.shield}/>
         {attacker(selected) && (!alert || army.length > 1) && <button onClick={() => leave(selected.uid)}>撤回{battleName(selected,s.roster)}一队</button>}
       </div>}
       <details className="mv-journal" open={!!finale}>

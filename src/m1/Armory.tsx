@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArtGlyph } from './ArtGlyph';
-import { ShieldCheck } from 'lucide-react';
-import { GearIcon, GemIcon, ItemInfo, heroName, inactiveEffect, labels, gearTitle, source, qualities, sequence, slotNames, slots, superseded, wearer } from './armoryInfo';
+import { GearIcon, GemIcon, TicketIcon, ItemInfo, heroName, inactiveEffect, labels, gearTitle, source, qualities, sequence, slotNames, slots, superseded, wearer } from './armoryInfo';
 import { bareCapacity, equip, unequip, finalFive, gearBlock } from './economy';
 import { attributes, normal, special } from './gear.params';
 import { equipped, mods } from './gear';
@@ -195,7 +194,7 @@ function Inventory({ s, target, run, open }: PanelProps) {
       <button onClick={()=>{if(item)select(item.id);open('trade',item?.id);}}><ArtGlyph name="nav_trade"/>商店 · 锁定与出售</button>
       <button onClick={()=>{if(item)select(item.id);open('forge');}}><ArtGlyph name="nav_forge"/>打造装备</button>
     </>}
-    <details><summary>闲置宝石 {gems.reduce((sum,[,count])=>sum+count,0)} 颗 · <ShieldCheck size={15} aria-hidden/>保护券 {s.market?.tickets??0} 张</summary>
+    <details><summary>闲置宝石 {gems.reduce((sum,[,count])=>sum+count,0)} 颗 · <TicketIcon size={18}/> 保护券 {s.market?.tickets??0} 张</summary>
       {gems.map(([id,count])=>{
         const [key,level]=id.split(':');
         return <small key={id}><GemIcon stat={key}/>{labels[key]}宝石 {level} 级 × {count}</small>;

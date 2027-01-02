@@ -68,7 +68,7 @@
   .tr-body .mp-row { gap:6px }
   .tr-body nav button,.tr-tiles button { padding:7px 2px; font-size:14px }
   .tr-body :is(.tr-stock,.tr-tiles) button { min-height:80px; font-size:14px }
-  .tr-body :is(.tr-stock,.tr-tiles) :is(.arm-icon,.arm-gem,svg) { max-height:46px; max-width:46px }
+  .tr-body :is(.tr-stock,.tr-tiles) :is(.arm-icon,.arm-gem,.arm-ticket,svg) { max-height:46px; max-width:46px }
   .tr-options button,.tr-body .tr-item button { min-height:36px }
   .tr-body .tr-item b { margin-left:0 }
   .tr-content { overflow:visible }

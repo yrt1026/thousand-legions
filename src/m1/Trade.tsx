@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
 import { ArtGlyph } from './ArtGlyph';
 import { hirePrice, spendIssue } from './opening';
 import type { PanelProps } from './panelsShared';
@@ -7,7 +6,7 @@ import type { Campaign, Gear, Gem } from './types';
 import { gemKeys, gemBonus, modNames } from './gear';
 import { attributes, colors, normal, special, slots, slotNames } from './gear.params';
 import { grades } from './forge.params';
-import { gearTitle, GearIcon, GemIcon, ItemInfo, sequence, source } from './armoryInfo';
+import { gearTitle, GearIcon, GemIcon, TicketIcon, ItemInfo, sequence, source } from './armoryInfo';
 import {
   confirmTrade, gearValue, gemValue, matches, parseGem, productName, protection, quoteTrade,
   regularPrice, saleDecision, setLock, setPolicy, tradeBlock, validateRule,
@@ -23,7 +22,7 @@ function effect(s:Campaign,{key,level}:Gem) {
 }
 function ProductIcon({product,size=60}:{product:Product|Offer;size?:number}) {
   if(product.kind==='gear')return <GearIcon slot={product.item.slot} quality={product.item.quality} size={size}/>;
-  if(product.kind==='ticket')return <ShieldCheck size={size} strokeWidth={1.5} aria-hidden/>;
+  if(product.kind==='ticket')return <TicketIcon size={size}/>;
   return <GemIcon stat={product.key} size={size}/>;
 }
 function Regular({s,preview}:StoreProps) {
@@ -264,7 +263,7 @@ export function Trade(props:PanelProps) {
   }
   return <div className="m1-panel-body tr-body">
     <div className="tr-head"><div className="mp-row mp-apart">
-      <div className="mp-row"><h3><ArtGlyph name="resource_gold" size={24}/> 黄金 {s.wallet.gold}</h3><span><ShieldCheck size={16}/> 保护券 {s.market!.tickets}</span></div>
+      <div className="mp-row"><h3><ArtGlyph name="resource_gold" size={24}/> 黄金 {s.wallet.gold}</h3><span><TicketIcon size={20}/> 保护券 {s.market!.tickets}</span></div>
       <div className="mp-row"><button onClick={()=>open('exchange')} disabled={!!s.outcome}><ArtGlyph name="nav_exchange"/>军需调配</button><button onClick={()=>open('forge')}><ArtGlyph name="nav_forge"/>铁匠铺</button></div>
     </div><nav>{tabs.map((name,i)=><button key={name} aria-pressed={tab===i} onClick={()=>{select(i);notify('');}}>{name}</button>)}</nav>
       <div role="status" className={tradeBlock(s)||!note.startsWith('已')?'mp-bad':'mp-good'}>{tradeBlock(s)||note}</div>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArtGlyph } from './ArtGlyph';
 import { modNames } from './gear';
 import { troop } from './troops';
-import { GearIcon, GemIcon, ItemInfo, gearTitle, heroName, qualities, sequence, wearer } from './armoryInfo';
+import { GearIcon, GemIcon, TicketIcon, ItemInfo, gearTitle, heroName, qualities, sequence, wearer } from './armoryInfo';
 import type { Roster } from './roster';
 import { instanceName, templateId } from './heroIdentity';
 import { TROOP_CATEGORY_META } from '../ui/assets/AssetRegistry';
@@ -101,7 +101,7 @@ export function Reports({ s, target, open }: PanelProps) {
           <small>　实损计本人造成的实际扣兵；有效恢复只计友队治疗，超额衰减不计损兵。</small></dd>
         <dt>击杀与补给</dt><dd className="mp-good"><ArtGlyph name="resource_gold"/>击杀黄金 +{r.killGold??0}　<ArtGlyph name="resource_troops"/>预备兵补给 +{r.supply??0}　<ArtGlyph name="resource_shared_xp"/>共享经验 +{r.sharedXP??0}</dd>
         <dt>自动售出</dt><dd>{r.drops.filter(g=>g.soldGold!==undefined).length} 件 · 黄金 +{r.autoGold??0}</dd>
-        <dt>宝石与券</dt><dd>强化保护券 +{r.tickets??0}　{r.gems?.map(g=><span className="mv-stone" key={`${g.key}:${g.level}`}><GemIcon stat={g.key}/>{modNames[g.key]}宝石 {g.level} 级 ×{g.count}</span>)}</dd>
+        <dt>宝石与券</dt><dd><span className="mv-stone"><TicketIcon size={20}/>强化保护券 +{r.tickets??0}</span>{r.gems?.map(g=><span className="mv-stone" key={`${g.key}:${g.level}`}><GemIcon stat={g.key}/>{modNames[g.key]}宝石 {g.level} 级 ×{g.count}</span>)}</dd>
         <dt>破城奖励</dt><dd className="mp-good">{r.reward ? amounts(r.reward) : '无'}{r.reward && r.firstGold!==undefined && <small>　含首破基础黄金 +{r.firstGold}</small>}
           {r.strategyGranted && <strong data-strategy-granted>　军略待选 +{r.strategyGrantCount ?? 1}</strong>}</dd>
         {!!r.strategyLog?.length && <><dt>征战军略</dt><dd data-strategy-log={r.id}>

@@ -22,10 +22,13 @@ export function liveModel(b: CityBattleSession, selected: string | undefined, ra
     uid:u.uid, name:u.name, generalId:u.generalId, side:u.side, category:u.category, tier:u.tier,
     elite:u.elite, maxCount:u.maxCount, wall:b.m1?.units[u.uid]?.wall,
   });
-  for(const u of b.units) if(u.alive && !u.retreated && u.count>0) (u.waitingToEnter?waiting:units).push({
-    ...tokenBase(u), ...u.pos, capacity:u.stats.capacity, count:u.count, starved:u.starved,
-    stunned:u.buffs.some(f => f.stunned), range:getUnitEffectiveRange(u), effectiveMove:getUnitEffectiveMove(u),
-  });
+  for(const u of b.units) if(u.alive && !u.retreated && u.count>0) {
+    const shield=u.buffs.reduce((n,f)=>n+(f.shieldHp??0),0);
+    (u.waitingToEnter?waiting:units).push({
+      ...tokenBase(u), ...u.pos, capacity:u.stats.capacity, count:u.count, ...(shield>0&&{shield}), starved:u.starved,
+      stunned:u.buffs.some(f => f.stunned), range:getUnitEffectiveRange(u), effectiveMove:getUnitEffectiveMove(u),
+    });
+  }
   const previous=b.liveStart?.map(({index,...start})=>({...tokenBase(b.units[index]), ...start}));
   const order=b.status==='ongoing'?previewGlobalTurnQueue(b):[], acting=b.roundPhase==='acting';
   const preview=forecast(order,indexUnits(units,[],waiting),acting?b.round:b.round+1,acting?b.turnCursor:0);
@@ -193,8 +196,13 @@ export function scene(m:Model,events:Event[],phase:number,exact?:number,cache?:S
       if(!target) continue;
       const result=e.targetResults?.[j];
       if(result?.stunned) target.stunned=true;
-      if(result) target.count+=(result.healed??0)-(result.killed??0);
-      else if(e.targetUids?.length===1) target.count+=(e.action==='heal'?e.healed??0:0)-(e.killed??0);
+      if(result?.shieldHp) target.shield=Math.max(target.shield??0,result.shieldHp);
+      if(result?.absorbed && target.shield) {
+        const left=Math.max(0,target.shield-result.absorbed);
+        if(left) target.shield=left; else delete target.shield;
+      }
+      if(result) target.count=Math.max(0,target.count+(result.healed??0)-(result.killed??0));
+      else if(e.targetUids?.length===1) target.count=Math.max(0,target.count+(e.action==='heal'?e.healed??0:0)-(e.killed??0));
     }
     if(charge) {
       const owner=writable(charge.slot);

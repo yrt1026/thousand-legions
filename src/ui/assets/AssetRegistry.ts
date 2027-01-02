@@ -229,6 +229,7 @@ export const EQUIP_ASSET_KEYS: Record<EquipSlot, string> = {
 
 export const ITEM_ASSET_KEYS = {
   emery: 'item_emery',
+  enhanceTicket: 'item_enhance_ticket',
   crystal: 'item_crystal',
   classBook1: 'item_class_book_1',
   classBook2: 'item_class_book_2',

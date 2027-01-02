@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Gem as Stone } from 'lucide-react';
+import { Gem as Stone, ShieldCheck } from 'lucide-react';
 import type { Roster } from './roster';
 import { instanceName, templateId } from './heroIdentity';
 import { activeTargets, innateSkill } from './strategy.params';
@@ -63,13 +63,33 @@ export function GearIcon({ slot, size = 46, quality }: { slot: EquipSlot; size?:
   </span>;
 }
 
-// 仅请求原库已有的同属性宝石；其余保留通用图标和调用处的属性文字。
-const gemIcons = new Set<string>([...attributes,'crit']);
+// 全部 11 种宝石均有专属图标；critDamage 对应蛇形命名的 gem_crit_damage.webp。
+const gemIcons: Record<string, string> = {
+  bravery: 'gem_bravery',
+  intellect: 'gem_intellect',
+  toughness: 'gem_toughness',
+  agility: 'gem_agility',
+  leadership: 'gem_leadership',
+  crit: 'gem_crit',
+  dodge: 'gem_dodge',
+  hit: 'gem_hit',
+  drain: 'gem_drain',
+  riposte: 'gem_riposte',
+  critDamage: 'gem_crit_damage',
+};
 export function GemIcon({ stat, size = 20 }: { stat: string; size?: number }) {
   const [failed,setFailed] = useState<string>();
-  if (!gemIcons.has(stat) || failed === stat) return <Stone className="arm-gem" data-stat={stat} strokeWidth={1.5} size={size} aria-hidden/>;
-  return <img className="arm-gem" src={`/assets/items/gem_${stat}.webp`} alt="" width={size} height={size}
+  const file = gemIcons[stat];
+  if (!file || failed === stat) return <Stone className="arm-gem" data-stat={stat} strokeWidth={1.5} size={size} aria-hidden/>;
+  return <img className="arm-gem" src={`/assets/items/${file}.webp`} alt="" width={size} height={size}
     draggable={false} onError={()=>setFailed(stat)}/>;
+}
+
+export function TicketIcon({ size = 20 }: { size?: number }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <ShieldCheck className="arm-ticket" size={size} strokeWidth={1.5} aria-hidden/>;
+  return <img className="arm-ticket" src="/assets/items/item_enhance_ticket.webp" alt="" width={size} height={size}
+    draggable={false} onError={()=>setFailed(true)}/>;
 }
 
 export function SocketIcon({gem,size=32}:{gem:Gem|null;size?:number}) {

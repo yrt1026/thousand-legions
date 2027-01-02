@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
 import type { PanelProps } from './panelsShared';
 import type { Campaign, Gear, Gem } from './types';
-import { affix, gearTitle, GearIcon, GemIcon, SocketIcon, gemText, heroName, ItemInfo, sequence } from './armoryInfo';
+import { affix, gearTitle, GearIcon, GemIcon, TicketIcon, SocketIcon, gemText, heroName, ItemInfo, sequence } from './armoryInfo';
 import { enhancedBase, gemBonus, gemKeys, modNames } from './gear';
 import { gearTier } from './gearName';
 import { colors, rowOdds, slotNames, slots } from './gear.params';
@@ -19,7 +18,7 @@ type Props=Pick<PanelProps,'s'|'open'|'run'>;
 type ItemProps=Props & {item:Gear};
 const tabs=['打造','强化','强化转移','宝石镶嵌','宝石合成'];
 const pct=(x:number)=>`${Number(x.toPrecision(7))}%`;
-const ticket=(n:number)=><span className="forge-ticket"><ShieldCheck size={18} aria-hidden/> 保护券 {n} 张</span>;
+const ticket=(n:number)=><span className="forge-ticket"><TicketIcon size={22}/> 保护券 {n} 张</span>;
 function Review({label,text,confirm,disabled=false}:{label:string;text:string;confirm:()=>void;disabled?:boolean}){
   const [quote,set]=useState('');
   return quote && quote===text && !disabled ? <div role="alert" className="forge-confirm">

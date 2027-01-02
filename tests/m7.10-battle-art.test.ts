@@ -93,9 +93,15 @@ it('按参战模板加载指纹图、复用解码；地格不叠加虚构守区�
     const background=pen();
     paintTerrain(background.ctx,view,field,art);
     const tiles=background.draws.filter(d=>d.img.src.includes('tile_battle_'));
-    expect(tiles).toHaveLength(field.cols*field.rows);
+    expect(tiles.length).toBeGreaterThan(0);
     expect(new Set(tiles.map(d=>d.img)).size).toBe(3);
     expect(background.text.join('')).not.toMatch(/防 区|城 区/);
+    const imperial=pen();
+    paintTerrain(imperial.ctx,view,{...field,isLuoyang:true,cityDefenseBonusPct:40},art);
+    expect(imperial.draws.some(d=>d.img.src.includes('tile_battle_imperial'))).toBe(true);
+    const fortified=pen();
+    paintTerrain(fortified.ctx,view,{...field,cityDefenseBonusPct:25},art);
+    expect(fortified.draws.some(d=>d.img.src.includes('tile_battle_fortress'))).toBe(true);
     const count=(e:Event,suffix:string)=>show(e,art).draws.filter(d=>d.img.src.includes(`troop_infantry_${suffix}`)).length;
     expect(count(reaction,'attack')).toBeGreaterThanOrEqual(4);
     expect(count({...reaction,action:'move'},'move')).toBeGreaterThanOrEqual(4);

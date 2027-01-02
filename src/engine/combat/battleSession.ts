@@ -744,7 +744,8 @@ export function beginLiveRound(session: CityBattleSession): void {
   const start: NonNullable<CityBattleSession['liveStart']> = [];
   session.units.forEach((u, index) => {
     if (!u.alive || u.retreated || u.waitingToEnter || u.count <= 0) return;
-    start.push({ index, ...u.pos, count:u.count, capacity:u.stats.capacity, starved:u.starved,
+    const shield = u.buffs.reduce((n, f) => n + (f.shieldHp ?? 0), 0);
+    start.push({ index, ...u.pos, count:u.count, capacity:u.stats.capacity, ...(shield > 0 && { shield }), starved:u.starved,
       stunned:u.buffs.some(f => f.stunned), effectiveMove:getUnitEffectiveMove(u), range:getUnitEffectiveRange(u) });
   });
   session.liveStart = start;

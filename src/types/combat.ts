@@ -390,7 +390,7 @@ export interface CityBattleSession {
   rngState: number;
   /** V2 仅当前轮。名册只追加，按序号保留动作开始前会变化的显示值。 */
   liveStart?: Array<GridPos & {
-    index: number; count: number; capacity?: number; starved: boolean; stunned: boolean;
+    index: number; count: number; capacity?: number; shield?: number; starved: boolean; stunned: boolean;
     effectiveMove: number; range: number;
   }>;
   /** V2 的两个入口引用同一份当轮实况；断粮继续时不换轮。 */
@@ -499,6 +499,7 @@ export interface BattleUnitToken {
   row: number;
   count: number;
   maxCount: number;
+  shield?: number;
   starved?: boolean;
   stunned?: boolean;
 }

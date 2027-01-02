@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import { expect, it } from 'vitest';
@@ -6,6 +7,8 @@ import { previewAutoEquip } from '../src/m1/autoEquip';
 import { Forge } from '../src/m1/Forge';
 import { Trade } from '../src/m1/Trade';
 import { GearBag } from '../src/m1/Armory';
+import { GemIcon, TicketIcon } from '../src/m1/armoryInfo';
+import { gemKeys } from '../src/m1/gear';
 import { craft } from '../src/m1/forgeActions';
 import { staffed } from './m79-fixture';
 import type { PanelProps } from '../src/m1/panelsShared';
@@ -62,4 +65,15 @@ it('一键配装的建议件显示实例对应的品质，空位与锁售分开�
   expect(row).toContain('aria-label="紫品鞋子"');
   expect(row).toContain('装备已锁售');
   expect(row).toContain('补空 · 培养原样保留');
+});
+it('全部 11 种宝石与强化保护券均映射至真实 WebP 图标且文件存在', () => {
+  for (const stat of gemKeys) {
+    const html = render(h(GemIcon, { stat, size: 32 }));
+    const src = html.match(/src="([^"]+)"/)?.[1];
+    expect(src, stat).toMatch(/^\/assets\/items\/gem_[a-z_]+\.webp$/);
+    expect(existsSync(`public${src}`), `${stat}: public${src}`).toBe(true);
+  }
+  const ticketHtml = render(h(TicketIcon, { size: 32 }));
+  expect(ticketHtml).toContain('src="/assets/items/item_enhance_ticket.webp"');
+  expect(existsSync('public/assets/items/item_enhance_ticket.webp')).toBe(true);
 });

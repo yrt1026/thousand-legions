@@ -32,10 +32,11 @@ function context(canvas:HTMLCanvasElement,w:number,h:number) {
 }
 
 type Memory=Lens & Bookmark;
+export type BattleFrame = ReturnType<typeof useBattleFrame>;
 type Props={
   model:Model; title:string; inspect:(uid:string)=>void; focus?:Event; heroes?:Roster;
   owners?:string[]; memory?:Memory; rules?:Record<string,number>; locate?:(e:Event)=>void;
-  save?:()=>void; onDone?:()=>void;
+  save?:()=>void; onDone?:()=>void; frame?:BattleFrame;
 };
 
 function Strip({turns,byId,heroes,inspect}:{turns:Turn[];byId:Map<string,Unit>; heroes?:Roster; inspect:(id:string)=>void}) {
@@ -91,11 +92,36 @@ function useMotion(m:Model,memory:Memory,onDone?:()=>void) {
   let i=0;
   while(i+1<plan.slots.length && plan.slots[i+1].start<=elapsed) i++;
   const slot=plan.slots[i];
-  const t=!slot?1:speed>=4?.65:Math.min(1,(elapsed-slot.start)/slot.ms);
+  const t=!slot?1:Math.min(1,(elapsed-slot.start)/Math.max(1,slot.ms));
   return {slot,t,plan,finished:progress>=1};
 }
 
-export function Battlefield({model:m,title,inspect,focus,heroes,owners,memory:given,locate,save,onDone,rules}:Props) {
+export function useBattleFrame(m:Model,memory:Memory,focus?:Event,onDone?:()=>void) {
+  const {field,rate,events}=m;
+  const {slot,t,plan,finished}=useMotion(m,memory,onDone);
+  const index=focus?events.indexOf(focus):slot?.index??-1;
+  const current=events[index], phase=focus?.65:t;
+  const animate=!!current && (!!focus || !finished);
+  const moment=current?.action==='move'?phase:phase<IMPACT?0:phase>.75?.8:.5;
+  const cache=useMemo(()=>({}),[field,m.round,events,events.length,events.at(-1),m.previous,m.units,m.roster]);
+  const snapshot=useMemo(()=>animate?scene({...m,rate:focus?0:rate},[current],.01,moment,cache):m,
+    [m,current,animate,moment,focus,rate,cache]);
+  return {slot,t,plan,finished,index,current,phase,animate,moment,snapshot};
+}
+
+function BattlefieldStandalone(props:Props) {
+  const fallback=useRef<Memory>({mode:'auto',ids:[]});
+  const memory=props.memory??fallback.current;
+  const frame=useBattleFrame(props.model,memory,props.focus,props.onDone);
+  return <BattlefieldView {...props} memory={memory} frame={frame}/>;
+}
+
+export function Battlefield(props:Props) {
+  if(props.frame) return <BattlefieldView {...props} frame={props.frame}/>;
+  return <BattlefieldStandalone {...props}/>;
+}
+
+function BattlefieldView({model:m,title,inspect,focus,heroes,owners,memory:given,locate,save,rules,frame}:Props & {frame:BattleFrame}) {
   const fallback=useRef<Memory>({mode:'auto',ids:[]});
   const memory=given??fallback.current;
   const terrain=useRef<HTMLCanvasElement>(null),board=useRef<HTMLCanvasElement>(null);
@@ -103,9 +129,7 @@ export function Battlefield({model:m,title,inspect,focus,heroes,owners,memory:gi
   const [art,update]=useState<Art>({}), [[w,h],resize]=useState([0,0]);
   const [,redraw]=useState(0);
   const {field,rate,events}=m;
-  const {slot,t,plan,finished}=useMotion(m,memory,onDone);
-  const index=focus?events.indexOf(focus):slot?.index??-1;
-  const current=events[index], phase=focus?.65:t;
+  const {slot,plan,finished,index,current,phase,animate,snapshot}=frame;
   const byId=useMemo(()=>{
     const lookup=indexUnits(m.units,m.previous,m.waiting);
     for(const line of m.roster??[]) if(!lookup.has(line.uid)) lookup.set(line.uid,{...line,count:line.initialCount,maxCount:line.initialCount,col:-1,row:-1});
@@ -113,11 +137,6 @@ export function Battlefield({model:m,title,inspect,focus,heroes,owners,memory:gi
   },[m.units,m.previous,m.waiting,m.roster]);
   const turn=focus?plan.turns.findIndex(t=>index>=t.start && index<=t.end):slot?.turn??0;
   const turns=useMemo(()=>(finished && !focus && m.preview?.length?[]:plan.turns.slice(turn,turn+6)).concat(m.preview??[]),[finished,focus,m.preview,plan,turn]);
-  const animate=!!current && (!!focus || !finished);
-  const moment=current?.action==='move'?phase:phase<IMPACT?0:phase>.75?.8:.5;
-  const cache=useMemo(()=>({}),[field,m.round,events,events.length,events.at(-1),m.previous,m.units,m.roster]);
-  const snapshot=useMemo(()=>animate?scene({...m,rate:focus?0:rate},[current],.01,moment,cache):m,
-    [m,current,animate,moment,focus,rate,cache]);
   const actor=animate?snapshot.units.find(u=>u.uid===current.actorUid):undefined;
   const chosen=snapshot.units.find(u=>u.uid===m.selected);
   const ally=snapshot.units.find(u=>u.side==='attacker');

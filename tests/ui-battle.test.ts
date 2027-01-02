@@ -54,6 +54,10 @@ it('实况收起事件、决胜轮展开并保留调速；战果兵损条只用�
   const deciding=renderToStaticMarkup(createElement(Battle,{...props,finale}));
   expect(deciding).toMatch(/<details class="mv-journal" open="">/);
   expect(deciding).not.toContain('全军撤退');
+  // 决胜轮刚起播时，顶部守军兵力随当前动画帧显示，不在出手前就提前归零。
+  if (finale!.model.events.length && finale!.model.previous?.some(u => u.side === 'defender' && u.count > 0)) {
+    expect(deciding).not.toContain('守军 0');
+  }
   const controls=renderToStaticMarkup(createElement(BattleControls,{...props,finale}));
   expect(controls).toContain('view_speed');
   expect(controls).toContain('action_pause');

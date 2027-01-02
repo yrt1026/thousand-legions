@@ -13,7 +13,7 @@
 .arm-icon[data-quality]::after { content:''; position:absolute; inset:0; background:var(--rim) center/contain no-repeat; pointer-events:none }
 .arm-socket { background:url('./art/ui/shop_empty_socket.webp') center/contain no-repeat }
 .arm-socket[data-filled=true] { background-image:url('./art/ui/shop_filled_socket.webp') }
-.arm-gem { vertical-align:middle; object-fit:contain; flex:none; color:#89d8da }
+.arm-gem,.arm-ticket { vertical-align:middle; object-fit:contain; flex:none; color:#89d8da }
 svg.arm-gem { fill:currentColor; fill-opacity:.2 }
 .arm-gem[data-stat=leadership] { color:#e4bf79 }
 .arm-gem[data-stat=drain] { color:#ed807c }

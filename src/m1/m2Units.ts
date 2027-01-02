@@ -62,6 +62,7 @@ function token(c:Ctx,v:View,u:Unit,at:Point,art:Art,number:number,action?:Event[
   const labelH=Math.min(h*.45,Math.max(14,Math.min(19,h*.32)));
   const badge=u.elite?Math.min(h*.27,16):0;
   c.save(); c.translate(at.x,at.y);
+  if(u.count<=0) c.globalAlpha*=.45;
   const plate=ally?art.hud_ally:art.hud_defender;
   if(plate) c.drawImage(plate,-h*.48,-h*.49,h*.96,h*.96);
   else {
@@ -99,11 +100,14 @@ function token(c:Ctx,v:View,u:Unit,at:Point,art:Art,number:number,action?:Event[
   const cap=u.capacity??u.maxCount;
   const amount=`${u.count}/${cap}`;
   const showCap=u.capacity && (ally || u.count!==cap) && w>50 && amount.length*7<w;
-  c.fillText(showCap?amount:String(u.count),0,h*.5-labelH/2-(u.count>cap?2:1),w*.89);
+  c.fillText(u.count<=0?'溃散':showCap?amount:String(u.count),0,h*.5-labelH/2-(u.count>cap||u.shield?2:1),w*.89);
   c.fillStyle='#27160f'; c.fillRect(-w*.47,h*.5-1,w*.94,2);
-  c.fillStyle=tone; c.fillRect(-w*.47,h*.5-1,w*.94*Math.min(1,u.count/cap),2);
+  c.fillStyle=tone; c.fillRect(-w*.47,h*.5-1,w*.94*Math.min(1,Math.max(0,u.count)/Math.max(1,cap)),2);
   if(u.count>cap) {
-    c.fillStyle=gold; c.fillRect(-w*.47,h*.5-4,w*.94*Math.min(1,(u.count-cap)/cap),2.5);
+    c.fillStyle=gold; c.fillRect(-w*.47,h*.5-4,w*.94*Math.min(1,(u.count-cap)/Math.max(1,cap)),2.5);
+  }
+  if(u.shield && u.shield>0) {
+    c.fillStyle='#6ee7ff'; c.fillRect(-w*.47,h*.5-(u.count>cap?6.5:4),w*.94*Math.min(1,u.shield/Math.max(1,cap)),2.5);
   }
   c.restore();
 }
@@ -318,14 +322,19 @@ export function drawUnits(c:Ctx,v:View,m:Model,art:Art,events:Event[],phase:numb
       }
       if(t<IMPACT) continue;
       const loss=defeat?'溃散':hitText(e,j);
+      const shieldOnly=!!result?.absorbed && !(result.killed??0);
       if(loss) {
-        const color=support?jade:result?.dodged || result?.blocked?gold:'#ffb79b';
+        const color=support?jade:shieldOnly?'#8ce8ff':result?.dodged || result?.blocked?gold:'#ffb79b';
         const compact=result?.killed?`−${result.killed}`:result?.healed?`+${result.healed}`:loss.split(' ')[0];
         if(m.rate>=4 || (e.targetPositions?.length??0)>6) labels.push(()=>stamp(c,v,q,compact,color,t));
         else floats.push({p:q,text:loss,color,t,compact});
       }
       if(e.action==='move' || e.action==='retreat' || e.action==='dodge' || e.action==='stun' || result?.blocked || (result?.dodged??e.isDodge)) continue;
-      if(!defeat && image) {
+      if(shieldOnly) {
+        flashes.push(()=>{
+          c.save(); c.globalAlpha=Math.min(1,(1-t)*3.2); flash(c,v,q,t,'#74e0ff'); c.restore();
+        });
+      } else if(!defeat && image) {
         // 兵牌上方逐格贴图，不在静态层或范围框上留痕。
         impacts.push(()=>{
           const age=(t-IMPACT)/(1-IMPACT), size=ch*(.73+.19*Math.sin(Math.PI*age));
